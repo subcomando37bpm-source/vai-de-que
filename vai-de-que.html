@@ -248,7 +248,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 25<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 26<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -264,6 +264,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
     <li><span>🤝</span><div><b>Carona com quem vai pro mesmo lado</b><small>Ofereça ou peça, com contato só depois do aceite.</small></div></li>
     <li><span>📈</span><div><b>Preço que aprende</b><small>Cada valor real informado deixa a estimativa mais certa para todos.</small></div></li>
    </ul>
+   <div id="gBtn" style="display:flex;justify-content:center;min-height:44px"></div>
    <button type="button" class="btn gbtn" id="wG" disabled><b>G</b> Criar conta / entrar com Google</button>
    <p class="maph" id="wMsg" style="text-align:center">Carregando…</p>
    <button type="button" class="skip" id="wSkip">Agora não, só quero ver preços</button>
@@ -711,7 +712,7 @@ function userBar(){
 window.addEventListener('fb-auth',()=>{userBar();loadShared();if(window.FB&&FB.user()&&(store.get(OQ)||[]).length)sendObs()});
 window.addEventListener('fb-ready',()=>{userBar()});
 $('#cU').addEventListener('click',async e=>{
- if(e.target.closest('#cLogin')){try{await window.FB.login()}catch(err){toast('Não consegui entrar: '+(err.code||err.message))}}
+ if(e.target.closest('#cLogin'))doLogin();
  if(e.target.id==='cOut'){e.preventDefault();await window.FB.logout()}
 });
 function openForm(kind){
@@ -892,7 +893,21 @@ function loginHelp(code){
  $('#wMsg').dataset.keep='1';$('#wMsg').innerHTML=esc(m)+(android&&(inApp||code==='redirect-sem-usuario')?' <a href="'+esc(chromeUrl)+'" style="color:var(--acc);font-weight:700">Abrir no Chrome</a>':'');
 }
 window.addEventListener('fb-login-fail',e=>{welcome(1);loginHelp(e.detail)});
+// Botão oficial do Google (Google Identity Services): funciona no Chrome do Android sem sair do site
+const GCID='622167426293-mlpecfvv3aarbhqbvgj8gqd7dpagc87o.apps.googleusercontent.com';let GIS=false;
+function gisInit(){
+ if(GIS||!window.google||!google.accounts||!google.accounts.id||!window.FB)return;
+ try{
+  google.accounts.id.initialize({client_id:GCID,auto_select:false,cancel_on_tap_outside:true,use_fedcm_for_button:true,itp_support:true,
+   callback:async r=>{delete $('#wMsg').dataset.keep;$('#wMsg').textContent='Entrando…';try{await window.FB.loginIdToken(r.credential);$('#wMsg').textContent='Pronto!'}catch(e){loginHelp(e.code||e.message)}}});
+  google.accounts.id.renderButton($('#gBtn'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',locale:'pt-BR',width:Math.min(320,innerWidth-80)});
+  GIS=true;$('#wG').hidden=true;
+ }catch(e){console.warn('GIS',e)}
+}
+(function(){const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=gisInit;document.head.appendChild(sc)})();
+window.addEventListener('fb-ready',gisInit);
 async function doLogin(){
+ if(GIS){welcome(1);toast('Toque em "Continuar com o Google".');return}
  const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return}
  delete $('#wMsg').dataset.keep;$('#wMsg').textContent='Abrindo o Google…';
  try{await F.login()}catch(err){loginHelp(err.code||err.message)}
@@ -960,7 +975,8 @@ try{
  window.FB={
   authReady:()=>ready,user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
   async login(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(auth,p)}catch(e){const c=e.code||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{sessionStorage.setItem('vdq-redir',String(Date.now()))}catch(_){}await A.signInWithRedirect(auth,p)}else throw e}},
-  async logout(){await A.signOut(auth)},
+  async logout(){try{window.google&&google.accounts&&google.accounts.id.disableAutoSelect()}catch(_){}await A.signOut(auth)},
+  async loginIdToken(t){await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(t))},
   async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
   async saveObs(o){if(!user)throw new Error('sem-login');await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
   async saveRate(r){await S.addDoc(S.collection(db,'rates'),{uid:user.uid,nm:String(r.nm).slice(0,39),app:r.app,stars:+r.stars,ts:Date.now(),cell:cellOf(r.lat||-19.75,r.lng||-47.94)})},
