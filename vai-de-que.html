@@ -143,7 +143,7 @@ function link99(o){
  return android?'intent://call?'+q+'#Intent;scheme=taxis99;package=com.taxis99;end':'taxis99://call?'+q;
 }
 // Toque abre o app direto. Sem fallback para a loja (a loja na web sempre manda baixar).
-function linkIndrive(){return android?'intent://#Intent;scheme=indriver;end':'indriver://'}
+function linkIndrive(){return android?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=sinet.startup.inDriver;end':'indriver://'}
 function link99open(){return android?'intent://#Intent;scheme=taxis99;package=com.taxis99;end':'taxis99://'}
 const linkFor=o=>o.app==='uber'?uberLink():o.app==='99'?(link99(o)||link99open()):linkIndrive();
 function uberWeb(){
