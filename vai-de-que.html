@@ -140,9 +140,12 @@ function uberLink(){
 function link99(o){
  if(!(R.o&&R.o.lat&&R.d&&R.d.lat))return null;
  const q=new URLSearchParams({pickup_latitude:R.o.lat,pickup_longitude:R.o.lng,pickup_title:R.o.endereco||R.oTxt,dropoff_latitude:R.d.lat,dropoff_longitude:R.d.lng,dropoff_title:R.d.endereco||R.dTxt,deep_link_product_id:o.pid||316,client_id:'MAP_123'}).toString();
- return android?'intent://call?'+q+'#Intent;scheme=taxis99;package=com.taxis99;S.browser_fallback_url='+encodeURIComponent(PLAY('com.taxis99'))+';end':'taxis99://call?'+q;
+ return android?'intent://call?'+q+'#Intent;scheme=taxis99;package=com.taxis99;end':'taxis99://call?'+q;
 }
-const linkFor=o=>o.app==='uber'?uberLink():o.app==='99'?link99(o):null;
+// Toque abre o app direto. Sem fallback para a loja (a loja na web sempre manda baixar).
+function linkIndrive(){return android?'intent://#Intent;scheme=indriver;end':'indriver://'}
+function link99open(){return android?'intent://#Intent;scheme=taxis99;package=com.taxis99;end':'taxis99://'}
+const linkFor=o=>o.app==='uber'?uberLink():o.app==='99'?(link99(o)||link99open()):linkIndrive();
 function uberWeb(){
  const p=new URLSearchParams({action:'setPickup'});
  if(R.o&&R.o.lat){p.set('pickup[latitude]',R.o.lat);p.set('pickup[longitude]',R.o.lng);p.set('pickup[nickname]',R.oTxt);p.set('pickup[formatted_address]',R.o.endereco||R.oTxt)}else p.set('pickup','my_location');
@@ -158,7 +161,7 @@ function render(){
  out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · cerca de ${Math.round(R.mn)} min${peak()?' · <span class="tag c">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Conferir rota no Maps</a></div>
  <div class="route" style="margin-top:-6px"><small style="color:var(--mut)">${esc((R.o&&R.o.endereco)||R.oTxt)} → ${esc((R.d&&R.d.endereco)||R.dTxt)}</small></div>
  <div class="chips">${['todos','carro','moto'].map(c=>`<button class="chip" data-f="${c}" aria-pressed="${filt===c}">${c==='todos'?'Todos':c==='carro'?'Carro':'Moto'}</button>`).join('')}</div>
- <div class="list">${rows.map(r=>{const a=APPS[r.o.app];return`<a class="tk" href="${esc(linkFor(r.o)||'#')}" data-direct="${linkFor(r.o)?1:''}" target="_blank" rel="noopener" data-app="${r.o.app}" data-nm="${esc(r.o.nm)}">
+ <div class="list">${rows.map(r=>{const a=APPS[r.o.app];return`<a class="tk" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}">
   <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}</span>
   <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.i===cheapCar&&r.i!==cheapest?'<span class="tag">Carro mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}</span>
   <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`}).join('')}</div>`;
@@ -168,7 +171,7 @@ $('#out').addEventListener('click',e=>{
  const t=e.target.closest('.tk');if(!t)return;
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
  if(t.dataset.direct){try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
-  const t0=Date.now();setTimeout(()=>{if(!document.hidden&&Date.now()-t0<4000)toast('Não abriu? Confira se o app '+APPS[app].n+' está instalado.')},2000);return}
+  const t0=Date.now();setTimeout(()=>{if(!document.hidden&&Date.now()-t0<4000)toast('Destino copiado. Se o '+APPS[app].n+' não abriu, abra pela tela inicial e cole o endereço.')},2000);return}
  e.preventDefault();
  try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
  $('#shT').textContent='Abrir '+APPS[app].n+' ('+t.dataset.nm+')';
