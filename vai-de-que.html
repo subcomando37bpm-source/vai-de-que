@@ -214,7 +214,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 17 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 18 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -336,6 +336,8 @@ function uberWeb(){
 const UBA={lat:-19.7472,lng:-47.9381};
 // Apps locais: para incluir um app novo basta acrescentar uma linha (nome, pacote Android e link da App Store).
 // No Android abre o app instalado direto pela Play Store (market://launch); se não estiver instalado, mostra a página para baixar.
+// Tarifa (t) é aproximada: esses apps não publicam tabela; parte da média de UberX/99Pop e se ajusta com o "Quanto deu?".
+const LOC_T={b:2.8,k:1.38,m:0.26,min:8};
 const LOCAL=[
  {nm:'Buenos Driver',pkg:'br.com.driver2000.passenger.drivermachine',ios:'https://apps.apple.com/br/app/2000-driver/id6753876707',ic:'🚖',bg:'#f2b705',ink:'#111',sub:'App de Uberaba, motoristas da cidade'},
  {nm:'Te Levo Mobile',pkg:'br.com.televomobilearaxa.passenger.drivermachine',ios:'https://apps.apple.com/br/app/te-levo-mobile/id1602300920',ic:'🚘',bg:'#1d3c8f',sub:'App de Uberaba e região'}
@@ -349,7 +351,7 @@ function others(){
  if(R.km<=3)out.push({ic:'🚶',bg:'#e9ecef',ink:'#111',nm:'A pé',sub:'cerca de '+Math.round(R.km*13)+' min',price:'Grátis',href:gm('walking'),cheap:1});
  if(R.km<=8)out.push({ic:'🚲',bg:'#e9ecef',ink:'#111',nm:'Bicicleta',sub:'cerca de '+Math.round(R.km*4.5+2)+' min',price:'Grátis',href:gm('bicycling')});
  out.push({ic:'🚌',bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?'R$ 6,00':'Ver',small:inUba?'R$ 7,00 em dinheiro':'',href:gm('transit')});
- if(inUba)for(const a of LOCAL)out.push({ic:a.ic,bg:a.bg,ink:a.ink,nm:a.nm,sub:a.sub,price:'No app',small:'preço no app',href:appLink(a),cp:a.nm,same:android});
+ if(inUba)for(const a of LOCAL){const q=price(Object.assign({app:'local',nm:a.nm,tp:'carro'},LOC_T,a.t||{}),R.km,R.mn);out.push({ic:a.ic,bg:a.bg,ink:a.ink,nm:a.nm,sub:a.sub,price:brl(q.mid),small:'aprox. '+brl(q.lo)+' a '+brl(q.hi),href:appLink(a),cp:a.nm,same:android,raw:q.raw,est:q.mid,n:q.n})}
  out.push({ic:'🤝',bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
@@ -362,7 +364,7 @@ function render(){
   <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}<em>${r.o.tp==='moto'?'🏍️':'🚗'}</em></span>
   <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">✓ Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
   <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`};
- const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
+ const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''}${x.est?' data-raw="'+x.raw.toFixed(2)+'" data-est="'+x.est.toFixed(2)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}${x.est?(x.n?'<span class="lrn">✓ Ajustado com '+x.n+' preço'+(x.n>1?'s':'')+' real'+(x.n>1?'is':'')+'</span>':'<span class="tag">Preço aproximado</span>'):''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
  const car=all.filter(r=>r.o.tp==='carro'),moto=all.filter(r=>r.o.tp==='moto'),ot=others();
  const show=k=>filt==='todos'||filt===k;
  out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
@@ -393,7 +395,7 @@ $('#out').addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
  if(t.dataset.go){e.preventDefault();showTab(t.dataset.go);carHome();return}
- if(!t.dataset.app){if(t.dataset.cp){const dest=(R.d&&R.d.endereco)||R.dTxt;copyTxt(dest);e.preventDefault();showCopy(dest,t.dataset.cp);const href=t.href;setTimeout(()=>{location.href=href},1500)}return}
+ if(!t.dataset.app){if(t.dataset.cp){const dest=(R.d&&R.d.endereco)||R.dTxt;copyTxt(dest);if(t.dataset.est)store.set('vdq-pend',{nm:t.dataset.cp,app:'local',raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});e.preventDefault();showCopy(dest,t.dataset.cp);const href=t.href;setTimeout(()=>{location.href=href},1500)}return}
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
  store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});
  if(t.dataset.direct){copyTxt(dest);
