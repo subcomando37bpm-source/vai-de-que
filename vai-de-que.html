@@ -72,6 +72,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .md.on{border-color:currentColor}
 .qh{font-weight:800;font-size:17px;margin:14px 0 2px}
 .conf{background:#fff;border:2px solid #0a8f55;border-radius:14px;padding:10px 12px;font-size:14px}.conf b.h{display:block;color:#067a47;margin-bottom:4px}.conf div{display:flex;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.conf div span{color:var(--mut);min-width:84px}
+.cty{font-size:13px;color:#067a47;font-weight:600;margin:2px 0 0}.cty.ref{color:#9a4a00}
+.rg{flex:1 1 100%;margin:4px 0 2px}.rgv{text-align:center;font-weight:800;font-size:20px;margin-bottom:4px}
+#rgS{-webkit-appearance:none;appearance:none;width:100%!important;height:12px;padding:0!important;border:0!important;border-radius:99px;outline:none;margin:10px 0}
+#rgS::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#6d28d9;border:4px solid #fff;box-shadow:0 1px 6px #0005;cursor:pointer}
+#rgS::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#6d28d9;border:4px solid #fff;box-shadow:0 1px 6px #0005}
+.rgk{position:relative;height:30px;font-size:11px;color:var(--mut)}.rgk span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.2}.rgk span::before{content:'';display:block;width:2px;height:6px;background:currentColor;margin:0 auto 2px}
+.rgt{font-size:13px;color:var(--mut)}.rgt input{width:90px!important;font-size:15px!important;padding:5px 8px!important}
 .askr{margin:2px 0 6px;padding:8px 10px;border-radius:12px;font-size:14px;font-weight:600}.askr.in{background:#e3f6ec;color:#067a47}.askr.out{background:#fff4e5;color:#9a4a00}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
 .chip{background:var(--soft);color:var(--ink);min-height:38px;border-radius:99px;flex:none;font-size:15px;padding:0 16px}
@@ -283,7 +290,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 36<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 37<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
@@ -324,7 +331,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <div class="row"><button type="button" class="sw" style="width:auto" id="shX">Voltar</button><a class="btn go" id="shA" href="#">Abrir app</a></div>
   <p id="shF" hidden style="font-size:14px;color:var(--mut);margin:12px 0 0">Não abriu? Se o app não estiver instalado, <a id="shS" href="#" target="_blank" rel="noopener" style="color:var(--blue)">baixe na loja</a>.</p>
 </div></div>
-<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><div><b id="askS" style="font-size:14px">Que nota você dá?</b><div class="stars" id="stars"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div><b style="font-size:14px">💜 E o Vai de quê? Que nota você dá para o nosso site?</b><div class="stars" id="stars2"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div></div><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><p id="askR" class="askr" hidden></p><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
+<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><div><b id="askS" style="font-size:14px">Que nota você dá?</b><div class="stars" id="stars"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div><b style="font-size:14px">💜 E o Vai de quê? Que nota você dá para o nosso site?</b><div class="stars" id="stars2"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div></div><form class="row" id="askF"><div class="rg" id="rg"><div class="rgv" id="rgV">Arraste até o valor que você pagou</div><input type="range" id="rgS" step="0.25" aria-label="Quanto você pagou"><div class="rgk" id="rgK"></div></div><label class="rgt">ou digite R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><p id="askR" class="askr" hidden></p><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
 <div class="chat" id="chat" role="dialog" aria-modal="true" aria-label="Conversa da carona"><header><button type="button" class="sw" id="chX" aria-label="Voltar">←</button><b id="chN">Conversa</b><button type="button" class="sw" id="chB">Bloquear</button><button type="button" class="sw" id="chR">Denunciar</button></header><p class="tip" id="chT">🔒 Só vocês dois veem esta conversa. Combine local e horário em lugar público; não envie documentos nem senhas.</p><div class="msgs" id="chM"></div><form id="chF"><input id="chI" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem"><button class="go" style="flex:none">Enviar</button></form></div>
 <div class="toast" id="t"></div>
 <script>
@@ -416,6 +423,20 @@ const UBA={lat:-19.7472,lng:-47.9381};
 // No Android abre o app instalado direto pela Play Store (market://launch); se não estiver instalado, mostra a página para baixar.
 // Tarifa (t) é aproximada: esses apps não publicam tabela; parte da média de UberX/99Pop e se ajusta com o "Quanto deu?".
 const LOC_T={b:2.8,k:1.38,m:0.26,min:8};
+// ===== Cidades =====
+// Cada cidade com dados próprios: centro, raio (km), multiplicador da tarifa base (tabela acima = Uberaba),
+// tarifas por opção (t: {'UberX':{b,k,m,min}}), opções que não existem ali (hide), apps locais (local) e ônibus (bus).
+// Cidade sem cadastro: só os apps nacionais, com a tarifa de referência.
+const CITIES=[
+ {id:'uberaba',nm:'Uberaba',uf:'MG',lat:-19.7472,lng:-47.9381,r:35,mult:1,local:['Buenos Driver','Te Levo Mobile'],bus:{p:6,p2:7,src:'tarifa urbana de Uberaba desde abril de 2026'}}
+];
+let CITY=null;const CNAME={};
+function cityOf(p){if(!p||!p.lat)return CITIES[0];let best=null,bd=1e9;for(const c of CITIES){const d=hav(p,c);if(d<=c.r&&d<bd){bd=d;best=c}}return best}
+// Opções de corrida já ajustadas para a cidade
+function cityOpts(c){return OPTS.map(o=>{if(c&&c.hide&&c.hide.includes(o.nm))return null;const t=c&&c.t&&c.t[o.nm];const m=(c&&c.mult)||1;const r=Object.assign({},o);if(t)Object.assign(r,t);else if(m!==1)for(const k of ['b','k','m','min'])r[k]=+(o[k]*m).toFixed(2);return r}).filter(Boolean)}
+// Nome da cidade da origem (para cidades sem cadastro)
+async function cityName(p){if(!p||!p.lat)return'';const k=p.lat.toFixed(2)+','+p.lng.toFixed(2);if(CNAME[k]!=null)return CNAME[k];CNAME[k]='';try{const a=(await jget('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=pt-BR&lat='+p.lat+'&lon='+p.lng,6000)).address||{};CNAME[k]=(a.city||a.town||a.municipality||a.village||'')+(a['ISO3166-2-lvl4']?'-'+a['ISO3166-2-lvl4'].slice(3):'')}catch(e){}if(R)render();return CNAME[k]}
+function cityLine(){if(CITY)return'<p class="cty">'+svg('pin')+' '+esc(CITY.nm+'-'+CITY.uf)+' · tarifas e apps desta cidade</p>';const o=R&&R.o,k=o&&o.lat?o.lat.toFixed(2)+','+o.lng.toFixed(2):'';if(k&&CNAME[k]==null)cityName(o);const n=k&&CNAME[k];return'<p class="cty ref">'+svg('pin')+' '+(n?esc(n)+' · ':'')+'ainda sem tarifas desta cidade: preços de referência, só apps nacionais</p>'}
 const LOCAL=[
  {nm:'Buenos Driver',pkg:'br.com.driver2000.passenger.drivermachine',ios:'https://apps.apple.com/br/app/2000-driver/id6753876707',ic:'🚖',bg:'#f2b705',ink:'#111',lo:'https://play-lh.googleusercontent.com/BBdXv3i80iTOUurTz4Xc9y2ANtsILeqPNt5ZnZibV-EkenCBq-_b4Dj50hiPyJFsSATOuqBQV1nPrF2wvYcA=s96',sub:'App de Uberaba, motoristas da cidade'},
  {nm:'Te Levo Mobile',pkg:'br.com.televomobilearaxa.passenger.drivermachine',ios:'https://apps.apple.com/br/app/te-levo-mobile/id1602300920',ic:'🚘',bg:'#1d3c8f',lo:'https://play-lh.googleusercontent.com/5YIOa-OGSAj3C_h8RXLLfABOQ3pphbZ0DJYYwTranayqVKYQq-OtU-tqjscuKZ3EPIg2yjNuwGOlujLHkYpEdg=s96',sub:'App de Uberaba e região'}
@@ -425,11 +446,11 @@ function others(){
  const out=[],o=R.o&&R.o.lat?R.o:null,d=R.d&&R.d.lat?R.d:null;
  const od=(o?encodeURIComponent(o.lat+','+o.lng):encodeURIComponent(R.oTxt))+'&destination='+(d?encodeURIComponent(d.lat+','+d.lng):encodeURIComponent(R.dTxt));
  const gm=m=>'https://www.google.com/maps/dir/?api=1&travelmode='+m+'&origin='+od;
- const inUba=!o||hav(o,UBA)<35;
+ const C=cityOf(o),inUba=!!(C&&C.bus);
  if(R.km<=3)out.push({ic:svg('walk'),bg:'#e9ecef',ink:'#111',nm:'A pé',sub:'cerca de '+Math.round(R.km*13)+' min',price:'Grátis',href:gm('walking'),cheap:1});
  if(R.km<=8)out.push({ic:svg('bike'),bg:'#e9ecef',ink:'#111',nm:'Bicicleta',sub:'cerca de '+Math.round(R.km*4.5+2)+' min',price:'Grátis',href:gm('bicycling')});
- out.push({ic:svg('bus'),bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?'R$ 6,00':'Ver',small:inUba?'R$ 7,00 em dinheiro':'',href:gm('transit')});
- for(const a of LOCAL){const q=price(Object.assign({app:'local',nm:a.nm,tp:'carro'},LOC_T,a.t||{}),R.km,R.mn);out.push({car:1,mid:q.mid,lo:a.lo,ic:a.ic,bg:a.bg,ink:a.ink,nm:a.nm,sub:a.sub,price:brl(q.mid),small:'faixa '+brl(q.lo)+' a '+brl(q.hi),lo2:q.lo,hi2:q.hi,href:appLink(a),cp:a.nm,same:android,raw:q.raw,est:q.mid,n:q.n})}
+ out.push({ic:svg('bus'),bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?brl(C.bus.p):'Ver',small:inUba&&C.bus.p2?brl(C.bus.p2)+' em dinheiro':'',href:gm('transit')});
+ for(const a of LOCAL.filter(a=>C&&C.local&&C.local.includes(a.nm))){const q=price(Object.assign({app:'local',nm:a.nm,tp:'carro'},LOC_T,a.t||{}),R.km,R.mn);out.push({car:1,mid:q.mid,lo:a.lo,ic:a.ic,bg:a.bg,ink:a.ink,nm:a.nm,sub:a.sub,price:brl(q.mid),small:'faixa '+brl(q.lo)+' a '+brl(q.hi),lo2:q.lo,hi2:q.hi,href:appLink(a),cp:a.nm,same:android,raw:q.raw,est:q.mid,n:q.n})}
  out.push({ic:svg('users'),bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
@@ -437,7 +458,8 @@ let RMODE=null;
 const modesH=()=>'<div class="modes">'+[['app','car','Ir de aplicativo','Comparar preços'],['pedido','hand','Pedir carona','Quero uma carona'],['oferta','users','Oferecer carona','Tenho vagas no carro']].map(m=>'<button type="button" class="md'+(RMODE===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+svg(m[1])+'<b>'+m[2]+'</b><small>'+m[3]+'</small></button>').join('')+'</div>';
 function render(){
  const out=$('#out');if(!R){out.innerHTML='';return}
- const all=OPTS.map((o,i)=>({o,i,p:price(o,R.km,R.mn)})).sort((a,b)=>a.p.mid-b.p.mid);
+ CITY=cityOf(R.o);
+ const all=cityOpts(CITY).map((o,i)=>({o,i,p:price(o,R.km,R.mn)})).sort((a,b)=>a.p.mid-b.p.mid);
  const cheapest=all[0]&&all[0].i;
  const gm='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(R.o&&R.o.endereco||R.oTxt)+'&destination='+encodeURIComponent(R.d&&R.d.endereco||R.dTxt);
  const row=r=>{const a=APPS[r.o.app];return`<a class="tk${r.i===cheapest?' best':''}" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}" data-raw="${r.p.raw.toFixed(2)}" data-est="${r.p.mid.toFixed(2)}" data-lo="${r.p.lo.toFixed(2)}" data-hi="${r.p.hi.toFixed(2)}">
@@ -449,10 +471,10 @@ function render(){
  const carH=[...all.filter(r=>r.o.tp==='carro').map(r=>({m:r.p.mid,h:row(r)})),...OT.filter(x=>x.car).map(x=>({m:x.mid,h:oth(x)}))].sort((a,b)=>a.m-b.m).map(x=>x.h).join('');
  const show=k=>filt==='todos'||filt===k;
  const head=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
- <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>`;
+ <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>${cityLine()}`;
  if(RMODE!=='app'){out.innerHTML=head+'<p class="qh">Vai de quê?</p>'+modesH();return}
  out.innerHTML=modesH()+`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
- <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>
+ <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>${cityLine()}
  <div class="chips">${[['todos','Todos'],['carro',svg('car')+' Carro'],['moto',svg('moto')+' Moto'],['outros',svg('bus')+' Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
  ${show('carro')?'<div class="grp">Carro</div><div class="list">'+carH+'</div>':''}
  ${show('moto')?'<div class="grp">Moto</div><div class="list">'+moto.map(row).join('')+'</div>':''}
@@ -680,7 +702,7 @@ function maybeAsk(){
  if(age>3*3600e3){store.set('vdq-pend',null);return}
  if(age<8000||document.hidden)return;
  $('#askT').textContent='💬 Quanto você pagou no '+p.nm+'? Estimamos '+brl(p.est)+(p.lo&&p.hi?', na faixa de '+brl(p.lo)+' a '+brl(p.hi):'')+'. Veja se ficou dentro.';$('#askR').hidden=true;
- $('#askV').value='';STARS=0;STARS2=0;paintStars();$('#askS').textContent='⭐ Que nota você dá para o '+p.nm+'?';$('#ask').classList.add('on');
+ $('#askV').value='';setupRegua(p);STARS=0;STARS2=0;paintStars();$('#askS').textContent='⭐ Que nota você dá para o '+p.nm+'?';$('#ask').classList.add('on');
 }
 let STARS=0,STARS2=0;
 function paintStars(){for(const b of document.querySelectorAll('#stars button'))b.classList.toggle('on',+b.dataset.s<=STARS);for(const b of document.querySelectorAll('#stars2 button'))b.classList.toggle('on',+b.dataset.s<=STARS2)}
@@ -690,6 +712,15 @@ const askNum=s=>parseFloat(String(s).replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(
 // Compara o valor pago com a faixa estimada (mínimo a máximo)
 function faixaTxt(p,v){if(!(p&&p.lo&&p.hi&&v>1))return null;if(v>=p.lo&&v<=p.hi)return{c:'in',t:'✓ '+brl(v)+' ficou dentro da faixa estimada ('+brl(p.lo)+' a '+brl(p.hi)+').'};const d=v>p.hi?v-p.hi:p.lo-v;return{c:'out',t:brl(v)+' ficou '+brl(d)+(v>p.hi?' acima':' abaixo')+' da faixa estimada ('+brl(p.lo)+' a '+brl(p.hi)+'). Seu valor ajuda a corrigir a estimativa.'}}
 $('#askV').addEventListener('input',()=>{const f=faixaTxt(store.get('vdq-pend'),askNum($('#askV').value));$('#askR').hidden=!f;if(f){$('#askR').className='askr '+f.c;$('#askR').textContent=f.t}});
+// Régua: vai um pouco abaixo do mínimo e acima do máximo; a faixa estimada fica em verde
+let RG_TOUCH=false;
+function setupRegua(p){const s=$('#rgS'),lo=p.lo||p.est*.9,hi=p.hi||p.est*1.15;const mn=Math.max(1,Math.floor(lo*.7)),mx=Math.ceil(hi*1.35);s.min=mn;s.max=mx;s.value=p.est.toFixed(2);RG_TOUCH=false;
+ const pc=v=>((v-mn)/(mx-mn)*100).toFixed(1)+'%';
+ s.style.background='linear-gradient(to right,#e5e7eb 0 '+pc(lo)+',#34d399 '+pc(lo)+' '+pc(hi)+',#e5e7eb '+pc(hi)+' 100%)';
+ $('#rgK').innerHTML='<span style="left:'+pc(lo)+'">mín<br>'+brl(lo)+'</span><span style="left:'+pc(p.est)+';color:#6d28d9;font-weight:700">estimado<br>'+brl(p.est)+'</span><span style="left:'+pc(hi)+'">máx<br>'+brl(hi)+'</span>';
+ $('#rgV').textContent='Arraste até o valor que você pagou'}
+$('#rgS').addEventListener('input',()=>{RG_TOUCH=true;const v=+$('#rgS').value;$('#rgV').textContent=brl(v);$('#askV').value=v.toFixed(2).replace('.',',');const f=faixaTxt(store.get('vdq-pend'),v);$('#askR').hidden=!f;if(f){$('#askR').className='askr '+f.c;$('#askR').textContent=f.t}});
+$('#askV').addEventListener('input',()=>{const v=askNum($('#askV').value);if(v>1){const s=$('#rgS');s.value=Math.min(+s.max,Math.max(+s.min,v));$('#rgV').textContent=brl(v)}});
 function closeAsk(){$('#ask').classList.remove('on');store.set('vdq-pend',null)}
 $('#askX').onclick=closeAsk;
 $('#askF').addEventListener('submit',e=>{
