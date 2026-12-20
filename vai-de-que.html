@@ -142,6 +142,8 @@ body.srchm .sbar{display:flex}}
 .cf input,.cf textarea,.cf select,#cRad,.pf input{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:400}
 .rc{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;display:grid;gap:6px}
 .rc .who{display:flex;gap:10px;align-items:center}
+.tk.nr{background:#f1f7ff;border-left:5px solid #0b6bcb}.tag.of{background:#0b6bcb;color:#fff}.tag.of svg{width:13px;height:13px;vertical-align:-2px}
+.rc.hl{box-shadow:0 0 0 3px #0b6bcb}
 .rc img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .rc small{color:var(--mut)}
 .rc .row .sw,.rc .row .go{min-height:42px;font-size:15px}
@@ -290,7 +292,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 39<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 40<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
@@ -466,6 +468,22 @@ function others(){
  out.push({ic:svg('users'),bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
+// Ofertas de carona perto do trajeto entram na lista de carros (origem e destino a até 2 km, saída nas próximas 12 h)
+let NEAR=[],NEARK='';
+async function loadNear(){
+ const F=window.FB;if(!R||!(R.o&&R.o.lat&&R.d&&R.d.lat)||!F||!F.user())return;
+ const k=[R.o.lat,R.o.lng,R.d.lat,R.d.lng].map(v=>v.toFixed(4)).join();if(k===NEARK)return;NEARK=k;
+ const me=F.user().uid,bl=blocked(),now=Date.now(),rad=Math.max(2,+(($('#cRad')||{}).value||0)),o=R.o,d=R.d;
+ let L=[];try{L=(await F.listRides(o.lat,o.lng)).map(x=>normRide(x))}catch(e){NEARK='';return}
+ L=L.filter(x=>x.kind==='oferta'&&x.status==='aberta'&&x.when>now-10*60e3&&x.when<now+12*36e5&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
+ L.forEach(x=>{x.dO=hav(o,x.o);x.dD=hav(d,x.d)});
+ L=L.filter(x=>x.dO<=rad&&x.dD<=rad).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD)).slice(0,5);
+ if(NEARK!==k)return;
+ const same=L.map(x=>x.id).join()===NEAR.map(x=>x.id).join();NEAR=L;if(!same&&RMODE==='app')render();
+}
+addEventListener('fb-auth',()=>{NEARK='';if(R&&RMODE==='app')loadNear()});
+const hm=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const nearH=x=>{const dd=new Date(x.when).toDateString()===new Date().toDateString();return '<a class="tk nr" href="#" data-go="car" data-rid="'+esc(x.id)+'"><span class="lg" style="background:#0b6bcb;color:#fff">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" style="border-radius:50%">':svg('users'))+'<em>'+svg('car')+'</em></span><span><h3>Carona com '+esc(x.name||'Usuário')+'</h3><small>Sai '+(dd?'hoje às '+hm(x.when):fmtWhen(x.when))+' · '+(x.seats||1)+' vaga'+((x.seats||1)>1?'s':'')+'</small><span class="tag of">'+svg('car')+' Oferece carona</span><small>Partida a '+fmtKm(x.dO)+' de você, chegada a '+fmtKm(x.dD)+' do destino</small></span><span class="pr"><b>Carona</b><small>combinar</small></span></a>'};
 let RMODE=null;
 const modesH=()=>'<div class="modes">'+[['app','car','Ir de aplicativo','Comparar preços'],['pedido','hand','Pedir carona','Quero uma carona'],['oferta','users','Oferecer carona','Tenho vagas no carro']].map(m=>'<button type="button" class="md'+(RMODE===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+svg(m[1])+'<b>'+m[2]+'</b><small>'+m[3]+'</small></button>').join('')+'</div>';
 function render(){
@@ -480,7 +498,8 @@ function render(){
   <span class="pr"><b>${brl(r.p.mid)}</b><small>faixa ${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`};
  const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''}${x.est?' data-raw="'+x.raw.toFixed(2)+'" data-est="'+x.est.toFixed(2)+'" data-lo="'+x.lo2.toFixed(2)+'" data-hi="'+x.hi2.toFixed(2)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg${x.lo?' im':''}" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px" data-l="${x.lo?esc(x.ic):''}">${x.lo?'<img src="'+x.lo+'" alt="" loading="lazy" referrerpolicy="no-referrer">':x.ic}${x.car?'<em>'+svg('car')+'</em>':''}</span><span><h3>${esc(x.nm)}${x.est?rateTag(rateOf('local',x.nm)):''}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}${x.est?(x.n?'<span class="lrn">✓ Ajustado com '+x.n+' preço'+(x.n>1?'s':'')+' real'+(x.n>1?'is':'')+'</span>':'<span class="tag">Preço aproximado</span>'):''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
  const OT=others(),ot=OT.filter(x=>!x.car),moto=all.filter(r=>r.o.tp==='moto');
- const carH=[...all.filter(r=>r.o.tp==='carro').map(r=>({m:r.p.mid,h:row(r)})),...OT.filter(x=>x.car).map(x=>({m:x.mid,h:oth(x)}))].sort((a,b)=>a.m-b.m).map(x=>x.h).join('');
+ loadNear();
+ const carH=[...NEAR.map(x=>({m:-1,h:nearH(x)})),...all.filter(r=>r.o.tp==='carro').map(r=>({m:r.p.mid,h:row(r)})),...OT.filter(x=>x.car).map(x=>({m:x.mid,h:oth(x)}))].sort((a,b)=>a.m-b.m).map(x=>x.h).join('');
  const show=k=>filt==='todos'||filt===k;
  const head=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
  <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>${cityLine()}`;
@@ -515,7 +534,7 @@ $('#out').addEventListener('click',e=>{
  const md=e.target.closest('[data-mode]');if(md){const m=md.dataset.mode;if(m==='app'){RMODE='app';render();$('#out').scrollIntoView({behavior:'smooth',block:'start'})}else{showTab('car');openForm(m)}return}
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
- if(t.dataset.go){e.preventDefault();showTab(t.dataset.go);carHome();return}
+ if(t.dataset.go){e.preventDefault();showTab(t.dataset.go);const rid=t.dataset.rid;Promise.resolve(carHome()).then(()=>{if(!rid)return;const c=document.querySelector('.rc[data-id="'+CSS.escape(rid)+'"]');if(c){c.classList.add('hl');c.scrollIntoView({behavior:'smooth',block:'center'})}});return}
  if(!t.dataset.app){if(t.dataset.cp){const dest=(R.d&&R.d.endereco)||R.dTxt;copyTxt(dest);if(t.dataset.est)store.set('vdq-pend',{nm:t.dataset.cp,app:'local',raw:+t.dataset.raw,est:+t.dataset.est,lo:+t.dataset.lo||0,hi:+t.dataset.hi||0,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});e.preventDefault();showCopy(dest,t.dataset.cp);const href=t.href;setTimeout(()=>{location.href=href},1500)}return}
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
  store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,lo:+t.dataset.lo||0,hi:+t.dataset.hi||0,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});
