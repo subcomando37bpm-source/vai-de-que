@@ -231,7 +231,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 20 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 21 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -806,7 +806,10 @@ $('#locB').onclick=()=>{if(HERE&&MAP){MAP.setView([HERE.lat,HERE.lng],16);meDot(
 ensureMap(UBA,14);recHome();
 addEventListener('scroll',()=>document.body.classList.toggle('scr',innerWidth<900&&scrollY>innerHeight*.25),{passive:true});
 // ===== Conta =====
-const prof=()=>store.get('vdq-prof')||{};
+// Cadastro local vale só para a conta que o criou (uid); trocar de conta pede o cadastro de novo
+const prof=()=>{const p=store.get('vdq-prof')||{},u=window.FB&&window.FB.user();return u&&p.uid===u.uid?p:{}};
+const myUid=()=>window.FB&&window.FB.user()?window.FB.user().uid:'';
+function forgetLocal(){store.set('vdq-prof',null);store.set('vdq-phone',null);try{sessionStorage.removeItem('vdq-skip2')}catch(_){}for(const id of ['wName','wCpf','wPhone'])$('#'+id).value='';$('#wOk').checked=false}
 function acctUI(){
  const F=window.FB,u=F&&F.user(),g=F&&F.isGoogle(),p=prof();
  const photo=g&&u.photoURL&&/^https:/.test(u.photoURL)?u.photoURL:'';
@@ -821,12 +824,12 @@ function acctUI(){
 }
 $('#aBox').addEventListener('click',async e=>{
  if(e.target.closest('#aLogin'))doLogin();
- if(e.target.id==='aOut'){store.set('vdq-g',0);await window.FB.logout();toast('Você saiu da conta.')}
+ if(e.target.id==='aOut'){store.set('vdq-g',0);forgetLocal();store.set('vdq-uid',null);await window.FB.logout();toast('Você saiu da conta.')}
 });
 $('#aBox').addEventListener('submit',async e=>{
  e.preventDefault();const ph=$('#aPhone').value.trim();
  if(!phoneOk(ph)){toast('Esse celular não parece válido. Use DDD + número.');return}
- store.set('vdq-prof',Object.assign(prof(),{phone:ph}));store.set('vdq-phone',ph);
+ store.set('vdq-prof',Object.assign(prof(),{phone:ph,uid:myUid()}));store.set('vdq-phone',ph);
  try{await window.FB.savePhone(ph)}catch(_){}
  toast('Dados salvos.');acctUI();userBar();
 });
@@ -859,7 +862,7 @@ $('#w2').addEventListener('submit',async e=>{
  $('#wErr').hidden=true;const b=e.submitter||$('#w2 .go');b.disabled=true;
  try{await window.FB.saveProfile({name:nm,cpf,phone:ph});await window.FB.setName(pubName(nm))}
  catch(err){b.disabled=false;return bad(err.message==='cpf-usado'?'Esse CPF já está cadastrado em outra conta. Se for seu, fale com o suporte.':'Não consegui salvar ('+(err.code||err.message)+'). Tente de novo.',$('#wCpf'))}
- b.disabled=false;store.set('vdq-prof',{name:nm,phone:ph,ok:Date.now(),v:2});store.set('vdq-phone',ph);
+ b.disabled=false;store.set('vdq-prof',{name:nm,phone:ph,ok:Date.now(),v:2,uid:myUid()});store.set('vdq-phone',ph);
  closeWelcome();userBar();toast('Cadastro confirmado, '+pubName(nm).split(' ')[0]+'! Para onde vamos?');
 });
 function checkWelcome(){
@@ -867,9 +870,10 @@ function checkWelcome(){
  if(!F||!F.authReady())return;
  if(F&&F.isGoogle()){
   store.set('vdq-g',1);
+  if(store.get('vdq-uid')!==F.user().uid){forgetLocal();store.set('vdq-uid',F.user().uid)}
   if(prof().v!==2){const u=F.user();let sk2=null;try{sk2=sessionStorage.getItem('vdq-skip2')}catch(_){}
    if(sk2&&!checkWelcome.force){closeWelcome()}else
-   F.loadProfile().then(pr=>{if(pr&&pr.cpf){store.set('vdq-prof',{name:pr.name,phone:pr.phone,ok:Date.now(),v:2});if(pr.phone)store.set('vdq-phone',pr.phone);closeWelcome();return}
+   F.loadProfile().then(pr=>{if(pr&&pr.cpf){store.set('vdq-prof',{name:pr.name,phone:pr.phone,ok:Date.now(),v:2,uid:myUid()});if(pr.phone)store.set('vdq-phone',pr.phone);closeWelcome();return}
     $('#wName').value=$('#wName').value||(pr&&pr.name)||'';$('#wPhone').value=$('#wPhone').value||store.get('vdq-phone')||'';
     $('#wMail').textContent=u.email?(u.emailVerified?'✓ E-mail confirmado pelo Google: ':'E-mail: ')+u.email:'';welcome(2)}).catch(()=>welcome(2))}
   else closeWelcome();
@@ -899,7 +903,7 @@ try{
  const ride=id=>S.doc(db,'rides',id);
  window.FB={
   authReady:()=>ready,user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
-  async login(){const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
+  async login(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
   async logout(){await A.signOut(auth)},
   async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
   async saveObs(o){if(!user)throw new Error('sem-login');await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
