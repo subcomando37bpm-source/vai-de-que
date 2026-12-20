@@ -211,7 +211,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 14 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 15 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -765,6 +765,7 @@ async function doLogin(){
  try{await F.login()}catch(err){$('#wMsg').textContent='Não deu para entrar ('+(err.code||err.message)+'). Tente de novo.';toast('Não consegui entrar.')}
 }
 $('#wG').onclick=doLogin;
+$('#wG').disabled=false;$('#wMsg').textContent='Usamos sua conta Google: sem senha nova para decorar.';
 $('#wSkip').onclick=()=>{try{sessionStorage.setItem('vdq-skip','1')}catch(_){}closeWelcome()};
 $('#w2').addEventListener('submit',async e=>{
  e.preventDefault();const nm=$('#wName').value.trim(),ph=$('#wPhone').value.trim();
@@ -775,6 +776,7 @@ $('#w2').addEventListener('submit',async e=>{
 });
 function checkWelcome(){
  const F=window.FB,skip=(()=>{try{return sessionStorage.getItem('vdq-skip')}catch(_){return null}})();
+ if(!F||!F.authReady())return;
  if(F&&F.isGoogle()){
   store.set('vdq-g',1);
   if(!prof().ok){const u=F.user();$('#wName').value=$('#wName').value||u.displayName||'';$('#wPhone').value=$('#wPhone').value||store.get('vdq-phone')||'';welcome(2)}else closeWelcome();
@@ -799,10 +801,11 @@ try{
  const [{initializeApp},A,S]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
  const app=initializeApp(cfg),auth=A.getAuth(app),db=S.getFirestore(app);
  const cellOf=(lat,lng)=>(Math.round(lat*2)/2).toFixed(1)+','+(Math.round(lng*2)/2).toFixed(1);
- let user=null;
+ let user=null,ready=false;
+ try{await A.setPersistence(auth,A.browserLocalPersistence)}catch(e){}
  const ride=id=>S.doc(db,'rides',id);
  window.FB={
-  user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
+  authReady:()=>ready,user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
   async login(){const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
   async logout(){await A.signOut(auth)},
   async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
@@ -819,7 +822,7 @@ try{
   async remove(id){await S.deleteDoc(ride(id))},
   async report(target,rideId,reason){await S.addDoc(S.collection(db,'reports'),{by:user.uid,target,ride:rideId,reason,created:S.serverTimestamp()})}
  };
- A.onAuthStateChanged(auth,u=>{user=u;if(!u)A.signInAnonymously(auth).catch(()=>{});window.dispatchEvent(new Event('fb-auth'))});
+ A.onAuthStateChanged(auth,u=>{user=u;ready=true;if(!u)A.signInAnonymously(auth).catch(()=>{});window.dispatchEvent(new Event('fb-auth'))});
  window.dispatchEvent(new Event('fb-ready'));
 }catch(e){console.warn('Firebase indisponível',e);const u=document.getElementById('cU');if(u)u.textContent='Carona indisponível agora (sem conexão com o servidor).';const m=document.getElementById('wMsg');if(m)m.textContent='Cadastro indisponível agora. Você pode ver os preços mesmo assim.'}
 </script>
