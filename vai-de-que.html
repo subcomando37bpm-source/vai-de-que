@@ -141,6 +141,8 @@ body.srchm .sbar{display:flex}}
 .sec.acc{background:var(--ok2)}.sec.acc>.rc{background:#fff;border-left:5px solid var(--ok)}
 .sec.city{background:var(--soft)}.sec.city>.rc{background:#fff;border-left:5px solid #9aa2b1}
 .sec.talk{background:#fff7e0}
+.sec.pals{background:#ecfbf3}
+.cv .pl{background:#0a8f55;color:#fff;border-radius:10px;font-size:11px;padding:2px 7px;margin-left:6px;font-weight:700}
 .own{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:8px;padding:2px 8px;width:max-content}
 .chat{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
 .chat.on{display:flex}
@@ -254,7 +256,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 27<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 28<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -698,6 +700,7 @@ function normRide(x,day){
  for(let i=0;i<8;i++){const t=new Date(base);t.setDate(base.getDate()+i);if(x.days.includes(t.getDay())&&(day||t.getTime()>Date.now()-2*3600e3)){x.when=t.getTime();return x}}
  return x;
 }
+function rideLive(r){if(!r||r.status!=='aberta')return false;if(r.days&&r.days.length)return true;return r.when>Date.now()-6*3600e3}
 function onDay(x,day){if(!day)return true;const d=new Date(day);if(x.rot)return x.days.includes(d.getDay());const w=new Date(x.when);return w.toDateString()===d.toDateString()}
 (function(){const sel=$('#cDay'),o=['<option value="">Qualquer dia</option>'];for(let i=0;i<7;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);o.push('<option value="'+d.getTime()+'">'+(i===0?'Hoje':i===1?'Amanhã':DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1))+'</option>')}sel.innerHTML=o.join('');sel.onchange=()=>carHome()})();
 const fmtWhen=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -765,7 +768,7 @@ $('#cProc').onclick=()=>carHome();
 async function mineCard(x){
  const F=window.FB;let ints=[];try{ints=await F.interests(x.id)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
- const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
+ const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
  return rideCard(x,'<span class="own">👤 Sua carona</span>'+(x._pend?'<span class="tag p">🔔 '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
 }
 // Tela de carona sempre atualizada: combinados, minhas caronas e o que tem na cidade
@@ -775,8 +778,15 @@ async function carHome(quiet){
  const me=F.user().uid,bl=blocked(),now=Date.now(),parts=[];let alert=0;
  if(!quiet&&!$('#cList').innerHTML)$('#cList').innerHTML='<p class="maph">Carregando caronas…</p>';
  if(F.isGoogle()){let K=[];try{K=(await F.myChats()).filter(c=>!bl.includes(c.users.find(u=>u!==me)))}catch(e){}
-  K.sort((a,b)=>b.lastTs-a.lastTs);const nw=K.filter(c=>c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0)).length;alert+=nw;
-  if(K.length)parts.push('<div class="sec talk"><h2 class="ch">💬 Conversas'+(nw?' <span class="tag p">'+nw+' nova(s)</span>':'')+'</h2>'+K.slice(0,8).map(c=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário',un=c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0);return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(un?'<b class="nw">nova</b>':'')+'</button>'}).join('')+'</div>')}
+  // Quem foi aceito vira caroneiro (conversa para sempre); sem aceite, a conversa acaba junto com a carona
+  await Promise.all(K.filter(c=>!c.pal).map(async c=>{let r=null;try{r=await F.getRide(c.ride)}catch(e){}c.live=!!(r&&rideLive(r));if(r&&(r.acc||[]).includes(c.users[1])){c.pal=true;F.markPal(c.id).catch(()=>{})}}));
+  const unr=c=>c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0);
+  const P={};for(const c of K.filter(c=>c.pal)){const o=c.users.find(u=>u!==me);if(!P[o]||c.lastTs>P[o].lastTs)P[o]=c}
+  const PL=Object.values(P).sort((a,b)=>b.lastTs-a.lastTs),RL=K.filter(c=>!c.pal&&c.live).sort((a,b)=>b.lastTs-a.lastTs);
+  const cvB=(c,pal)=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário';return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b>'+(pal?'<span class="pl">caroneiro</span>':'')+'<small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(unr(c)?'<b class="nw">nova</b>':'')+'</button>'};
+  const n1=PL.filter(unr).length,n2=RL.filter(unr).length;alert+=n1+n2;
+  if(RL.length)parts.push('<div class="sec talk"><h2 class="ch">💬 Conversas das caronas'+(n2?' <span class="tag p">'+n2+' nova(s)</span>':'')+'</h2><p class="maph">Valem só enquanto a carona existe. Se a pessoa for aceita, vira caroneiro e a conversa continua.</p>'+RL.slice(0,8).map(c=>cvB(c,false)).join('')+'</div>');
+  if(PL.length)parts.push('<div class="sec pals"><h2 class="ch">👥 Meus caroneiros'+(n1?' <span class="tag p">'+n1+' nova(s)</span>':'')+'</h2><p class="maph">Pessoas com quem você já combinou carona. Podem conversar a qualquer hora.</p>'+PL.slice(0,12).map(c=>cvB(c,true)).join('')+'</div>')}
  const day=+$('#cDay').value||0;
  let acc=[];try{acc=(await F.myAccepted()).map(x=>normRide(x)).filter(x=>x.uid!==me&&x.when>now-6*3600e3)}catch(e){}
  alert+=acc.length;
@@ -814,7 +824,7 @@ $('#cList').addEventListener('click',async e=>{
   if(act==='chat'){if(!needGoogle())return;const me=F.user().uid,other=b.dataset.u||me,oName=b.dataset.n||(card.querySelector('.who b')||{}).textContent||'Usuário';
    const cid=await F.startChat(id,owner,other,b.dataset.u?{[owner]:F.user().displayName||'Usuário',[other]:oName}:{[owner]:oName,[me]:F.user().displayName||'Usuário'});openChat(cid,oName);return}
   if(act==='contact'){const ph=await F.contact(id);if(ph){b.outerHTML='<a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(ph,'Oi! Vi sua carona no Vai de quê'))+'">Falar no WhatsApp</a>'}else toast('Contato indisponível.')}
-  if(act==='acc'){if(!needGoogle())return;await F.accept(id,b.dataset.u);toast('Aceito! Agora vocês dois veem o WhatsApp um do outro.');showMine()}
+  if(act==='acc'){if(!needGoogle())return;await F.accept(id,b.dataset.u);try{await F.startChat(id,F.user().uid,b.dataset.u,{[F.user().uid]:F.user().displayName||'Usuário',[b.dataset.u]:b.dataset.n||'Usuário'},true)}catch(e){}toast('Aceito! Vocês agora são caroneiros: podem conversar a qualquer hora e veem o WhatsApp um do outro.');showMine()}
   if(act==='close'){await F.close(id);showMine()}
   if(act==='del'){await F.remove(id);showMine()}
   if(act==='blk'){const bl=blocked();bl.push(owner);store.set('vdq-block',bl);card.remove();toast('Pessoa bloqueada. As caronas dela não aparecem mais para você.')}
@@ -834,8 +844,9 @@ function openChat(cid,name){
  const me=F.user().uid;
  CHAT.off=F.listenChat(cid,(ms,info)=>{
   if(!CHAT||CHAT.cid!==cid)return;CHAT.info=info;
-  const bk=info&&info.blocked;$('#chF').hidden=!!bk;$('#chB').textContent=bk===me?'Desbloquear':'Bloquear';$('#chB').hidden=!!(bk&&bk!==me);
-  $('#chM').innerHTML=(ms.length?ms.map(m=>'<div class="m'+(m.from===me?' me':'')+'">'+esc(m.text)+'<small>'+(m.ts?new Date(m.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'enviando…')+'</small></div>').join(''):'<p class="maph">Nenhuma mensagem ainda. Diga oi e combine os detalhes!</p>')+(bk?'<p class="maph">'+(bk===me?'Você bloqueou esta conversa.':'A outra pessoa encerrou esta conversa.')+'</p>':'');
+  if(info&&!info.pal&&CHAT.chk!==1){CHAT.chk=1;F.getRide(info.ride).then(r=>{if(!CHAT||CHAT.cid!==cid)return;if(r&&(r.acc||[]).includes(info.users[1])){F.markPal(cid).catch(()=>{});return}if(!rideLive(r)){CHAT.ended=true;$('#chF').hidden=true;$('#chM').insertAdjacentHTML('beforeend','<p class="maph">Esta conversa terminou junto com a carona. Só caroneiros aceitos continuam conversando.</p>')}}).catch(()=>{})}
+  const bk=info&&info.blocked,end=!bk&&CHAT.ended;$('#chF').hidden=!!bk||end;$('#chB').textContent=bk===me?'Desbloquear':'Bloquear';$('#chB').hidden=!!(bk&&bk!==me);
+  $('#chM').innerHTML=(ms.length?ms.map(m=>'<div class="m'+(m.from===me?' me':'')+'">'+esc(m.text)+'<small>'+(m.ts?new Date(m.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'enviando…')+'</small></div>').join(''):'<p class="maph">Nenhuma mensagem ainda. Diga oi e combine os detalhes!</p>')+(bk?'<p class="maph">'+(bk===me?'Você bloqueou esta conversa.':'A outra pessoa encerrou esta conversa.')+'</p>':'')+(end?'<p class="maph">Esta conversa terminou junto com a carona. Só caroneiros aceitos continuam conversando.</p>':'');
   const M=$('#chM');M.scrollTop=M.scrollHeight;if(info&&info.lastFrom&&info.lastFrom!==me&&info.lastTs>((info.seen||{})[me]||0))F.chatSeen(cid).catch(()=>{});
  });
  setTimeout(()=>$('#chI').focus(),200);
@@ -1005,7 +1016,9 @@ try{
    if(!mine)await S.setDoc(cref,{uid:user.uid,ts:S.serverTimestamp()});
    await S.setDoc(S.doc(db,'users',user.uid,'private','profile'),{name:p.name,cpf:p.cpf,phone:p.phone,email:user.email||'',emailOk:!!user.emailVerified,ts:S.serverTimestamp()})},
   async savePhone(ph){await S.updateDoc(S.doc(db,'users',user.uid,'private','profile'),{phone:ph})},
-  async startChat(rideId,owner,other,names){const cid=rideId+'_'+other,ref=S.doc(db,'chats',cid);const s=await S.getDoc(ref);if(!s.exists())await S.setDoc(ref,{ride:rideId,users:[owner,other],names,last:'',lastTs:Date.now(),lastFrom:'',blocked:'',seen:{}});return cid},
+  async startChat(rideId,owner,other,names,pal){const cid=rideId+'_'+other,ref=S.doc(db,'chats',cid);const s=await S.getDoc(ref);if(!s.exists())await S.setDoc(ref,Object.assign({ride:rideId,users:[owner,other],names,last:'',lastTs:Date.now(),lastFrom:'',blocked:'',seen:{}},pal?{pal:true}:{}));else if(pal&&!s.data().pal)await S.updateDoc(ref,{pal:true});return cid},
+  async markPal(cid){await S.updateDoc(S.doc(db,'chats',cid),{pal:true})},
+  async getRide(id){const s=await S.getDoc(S.doc(db,'rides',id));if(!s.exists())return null;const x=s.data();return Object.assign({},x,{id,when:x.when&&x.when.toMillis?x.when.toMillis():0})},
   async myChats(){const s=await S.getDocs(S.query(S.collection(db,'chats'),S.where('users','array-contains',user.uid),S.limit(50)));return s.docs.map(d=>Object.assign({id:d.id},d.data()))},
   listenChat(cid,cb){let info=null,ms=[];const ref=S.doc(db,'chats',cid);
    const u1=S.onSnapshot(ref,d=>{info=d.data()||null;cb(ms,info)},()=>{});
