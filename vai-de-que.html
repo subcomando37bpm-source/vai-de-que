@@ -88,7 +88,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .sheet .box{width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px;background:var(--card)}
 .sheet h2{margin:0 0 6px;font-size:22px}
 .err{color:var(--coral);font-size:14px;margin-top:8px}
-.ask{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(560px,94vw);background:var(--card);border-radius:18px;box-shadow:0 10px 40px #0005;padding:16px;z-index:12;display:none}
+.ask{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(560px,94vw);background:light-dark(#fff4cc,#3a300a);border:2px solid #f2b705;color:var(--ink);border-radius:18px;box-shadow:0 10px 40px #0005;padding:16px;z-index:12;display:none}
 .ask.on{display:block}
 .ask p{margin:0 0 8px;font-weight:700}
 .ask input{width:120px;font:inherit;font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
@@ -196,7 +196,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas pela distância e pelo tempo da rota, com tarifas médias de cada categoria; o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas se ajustam com os preços reais informados pelos usuários. <small>Versão 10</small></p>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas pela distância e pelo tempo da rota, com tarifas médias de cada categoria; o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas se ajustam com os preços reais informados pelos usuários. <small>Versão 11</small></p>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -232,7 +232,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <div class="row"><button type="button" class="sw" style="width:auto" id="shX">Voltar</button><a class="btn go" id="shA" href="#">Abrir app</a></div>
   <p id="shF" hidden style="font-size:14px;color:var(--mut);margin:12px 0 0">Não abriu? Se o app não estiver instalado, <a id="shS" href="#" target="_blank" rel="noopener" style="color:var(--blue)">baixe na loja</a>.</p>
 </div></div>
-<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small style="color:var(--mut)">Com isso as próximas estimativas ficam mais perto do preço real.</small></div>
+<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
 <div class="toast" id="t"></div>
 <script>
 {
@@ -513,7 +513,7 @@ function maybeAsk(){
  const age=Date.now()-p.ts;
  if(age>3*3600e3){store.set('vdq-pend',null);return}
  if(age<8000||document.hidden)return;
- $('#askT').textContent='Quanto deu o '+p.nm+'? (estimamos '+brl(p.est)+')';
+ $('#askT').textContent='💬 Ajude a comunidade: quanto deu o '+p.nm+'? (estimamos '+brl(p.est)+')';
  $('#askV').value='';$('#ask').classList.add('on');
 }
 function closeAsk(){$('#ask').classList.remove('on');store.set('vdq-pend',null)}
@@ -523,14 +523,22 @@ $('#askF').addEventListener('submit',e=>{
  const v=parseFloat(String($('#askV').value).replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
  if(!p||!(v>1&&v<2000)){$('#askV').focus();return}
  const obs=store.get(OBS_KEY)||[];obs.push(Object.assign({},p,{real:v}));store.set(OBS_KEY,obs.slice(-300));
- try{window.FB&&window.FB.saveObs(Object.assign({},p,{real:v})).catch(()=>{})}catch(_){}
- closeAsk();toast('Obrigado! As próximas estimativas do '+p.nm+' já usam esse preço.');if(R)render();
+ closeAsk();sendObs(Object.assign({},p,{real:v}));if(R)render();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(maybeAsk,600)});
 window.addEventListener('pageshow',()=>setTimeout(maybeAsk,600));
 // pede a localização ao abrir
 if(!($('#o').value))setTimeout(()=>$('#loc').click(),400);
 // ===== Preços compartilhados entre usuários (Firebase) =====
+const OQ='vdq-obsq';
+async function sendObs(o){
+ const q=(store.get(OQ)||[]);if(o)q.push(o);store.set(OQ,q.slice(-50));
+ const F=window.FB;if(!F||!F.user()){if(o)toast('Obrigado! Seu preço será enviado para a base de todos assim que houver conexão.');return}
+ const left=[];let ok=0;
+ for(const x of store.get(OQ)||[]){try{await F.saveObs(x);ok++}catch(e){left.push(x)}}
+ store.set(OQ,left);
+ if(o)toast(left.length?'Salvo neste celular. O envio para a base de todos falhou, vou tentar de novo depois.':'Obrigado! Seu preço entrou na base de todos os usuários.');
+}
 async function loadShared(){
  const F=window.FB;if(!F||!F.user())return;
  const c=HERE||(R&&R.o&&R.o.lat?R.o:null)||{lat:-19.7472,lng:-47.9381};
@@ -554,7 +562,7 @@ function userBar(){
  if(F.isGoogle())$('#cU').innerHTML='Você está como <b>'+esc(u.displayName||'você')+'</b>';
  else $('#cU').innerHTML='<button type="button" class="btn gbtn" id="cLogin"><b>G</b> Entrar com Google para usar a carona</button>';
 }
-window.addEventListener('fb-auth',()=>{userBar();loadShared()});
+window.addEventListener('fb-auth',()=>{userBar();loadShared();if(window.FB&&FB.user()&&(store.get(OQ)||[]).length)sendObs()});
 window.addEventListener('fb-ready',()=>{userBar()});
 $('#cU').addEventListener('click',async e=>{
  if(e.target.closest('#cLogin')){try{await window.FB.login()}catch(err){toast('Não consegui entrar: '+(err.code||err.message))}}
@@ -730,7 +738,7 @@ try{
   async login(){const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
   async logout(){await A.signOut(auth)},
   async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
-  async saveObs(o){if(!user)return;await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
+  async saveObs(o){if(!user)throw new Error('sem-login');await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
   async loadObs(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'obs'),S.where('cell','==',cellOf(lat,lng)),S.limit(400)));return s.docs.map(d=>d.data())},
   async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng)});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
   async listRides(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('cell','==',cellOf(lat,lng)),S.limit(300)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
