@@ -122,6 +122,11 @@ body.srchm .sbar{display:flex}}
 .rc small{color:var(--mut)}
 .rc .row .sw,.rc .row .go{min-height:42px;font-size:15px}
 .wa{background:#25d366;color:#fff}
+.kb{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.3px;border-radius:8px;padding:3px 9px;width:max-content}
+.kb.of{background:#0b6bcb;color:#fff}.kb.pe{background:#e8590c;color:#fff}
+.sec>.rc.k-of,.rc.k-of{background:#f1f7ff!important;border-color:#b9d6f5!important;border-left:6px solid #0b6bcb!important}
+.sec>.rc.k-pe,.rc.k-pe{background:#fff5ec!important;border-color:#f7c9a6!important;border-left:6px solid #e8590c!important}
+#cOf{background:#0b6bcb!important;color:#fff!important}#cPe{background:#e8590c!important;color:#fff!important}
 .days{display:flex;gap:6px;flex-wrap:wrap}.days label{display:block!important;font-weight:600}
 .days input{position:absolute;opacity:0;width:1px;height:1px}
 .days span{display:inline-block;min-width:44px;text-align:center;padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
@@ -235,10 +240,11 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <form class="cf" id="cForm" hidden>
   <b id="cFT"></b>
   <label>Quando <input type="datetime-local" id="cWhen" required></label>
-  <div><b style="font-size:14px">🔁 Repetir toda semana (carona de rotina)</b><small class="maph" style="display:block">Ex.: faculdade de segunda a sexta. Marque os dias; vale o horário escolhido acima.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
   <label id="cSeatsL">Vagas <input type="number" id="cSeats" min="1" max="6" value="3"></label>
   <label>Seu WhatsApp (só aparece para quem você aceitar) <input type="tel" id="cPhone" placeholder="(34) 99999-9999" required></label>
   <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
+  <label class="chk"><input type="checkbox" id="cRep"> 🔁 Quero repetir esta carona em outros dias da semana (ex.: ida para a faculdade)</label>
+  <div id="cRepBox" hidden><small class="maph" style="display:block;margin-bottom:6px">Marque os dias. Vale o mesmo horário e trajeto.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
   <div class="row"><button class="go">Publicar</button><button type="button" class="sw" id="cFX">Cancelar</button></div>
  </form>
  <div id="cList"></div>
@@ -248,7 +254,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 26<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 27<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -720,9 +726,10 @@ function openForm(kind){
  CKIND=kind;$('#cFT').textContent=(kind==='oferta'?'Oferecer carona: ':'Pedir carona: ')+bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt);
  $('#cSeatsL').hidden=kind!=='oferta';
  const d=new Date(Date.now()+30*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#cWhen').value=d.toISOString().slice(0,16);
- $('#cPhone').value=store.get('vdq-phone')||'';for(const c of document.querySelectorAll('#cDays input'))c.checked=false;$('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
+ $('#cPhone').value=store.get('vdq-phone')||'';for(const c of document.querySelectorAll('#cDays input'))c.checked=false;$('#cRep').checked=false;$('#cRepBox').hidden=true;$('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('#cOf').onclick=()=>openForm('oferta');$('#cPe').onclick=()=>openForm('pedido');
+$('#cRep').onchange=()=>{$('#cRepBox').hidden=!$('#cRep').checked;if($('#cRep').checked){const d=new Date($('#cWhen').value);if(!isNaN(d)){const c=document.querySelector('#cDays input[value="'+d.getDay()+'"]');if(c)c.checked=true}}else for(const c of document.querySelectorAll('#cDays input'))c.checked=false};
 $('#cFX').onclick=()=>{$('#cForm').hidden=true};
 $('#cForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!needRoute()||!needGoogle())return;
@@ -730,13 +737,13 @@ $('#cForm').addEventListener('submit',async e=>{
  store.set('vdq-phone',phone);
  const b=e.submitter||$('#cForm .go');b.disabled=true;
  try{
-  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value)});
-  $('#cForm').hidden=true;toast(document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
+  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
+  $('#cForm').hidden=true;toast($('#cRep').checked&&document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
 });
 function rideCard(x,extra){
  const k=x.kind==='oferta'?'🚗 Oferece carona':'🙋 Pede carona';
- return '<div class="rc" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
+ return '<div class="rc '+(x.kind==='oferta'?'k-of':'k-pe')+'" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><span class="kb '+(x.kind==='oferta'?'of">🚗 OFERECE CARONA':'pe">🙋 PEDE CARONA')+'</span><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
   +(x.rot?'<span class="rot">🔁 Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
   +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+'</div>';
 }
