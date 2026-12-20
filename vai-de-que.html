@@ -468,11 +468,12 @@ async function ensureMap(c,z){
    if(!MK.o){const c=PIN.o||HERE||null;const oe=!$('#o').value.trim();const first=oe&&!c?'o':'d';
     const base=c||{lat:e.latlng.lat,lng:e.latlng.lng};
     for(const k of ['o','d']){MK[k]=L.marker([base.lat,base.lng],{draggable:true,autoPan:true,icon:pinIcon(k==='o'?'#276ef1':'#e5484d')}).addTo(MAP);MK[k].on('dragend',()=>movePin(k,MK[k].getLatLng()))}
-    $('#mapw').hidden=false;setMode(first);
+    $('#mapw').hidden=false;setMode(first);if(!PIN.d)MK.d.setOpacity(0);
     if(first==='d'&&c&&oe){$('#o').value=HERE?HERE_TXT:c.txt||''}
    }
-   const k=MODE;MK[k].setLatLng(e.latlng);movePin(k,e.latlng);
-   if(k==='o'&&!$('#d').value.trim()){setMode('d');toast('Origem marcada. Agora toque no destino.')}
+   const k=MODE;MK[k].setLatLng(e.latlng);MK[k].setOpacity(1);
+   if(k==='o'&&!PIN.d){$('#d').value='';movePin('o',e.latlng);setMode('d');toast('Origem marcada. Agora toque no destino.');return}
+   movePin(k,e.latlng);
   });
  }
  return true;
@@ -482,7 +483,7 @@ async function showMap(o,d,keepView){
  if(!await ensureMap(o)){showErr('Não consegui carregar o mapa. Confira a internet.');return}
  $('#mapw').hidden=false;
  if(!MK.o){for(const k of ['o','d']){MK[k]=L.marker([o.lat,o.lng],{draggable:true,autoPan:true,icon:pinIcon(k==='o'?'#276ef1':'#e5484d')}).addTo(MAP);MK[k].on('dragend',()=>movePin(k,MK[k].getLatLng()))}keepView=false}
- MK.o.setLatLng([o.lat,o.lng]);MK.d.setLatLng([d.lat,d.lng]);
+ MK.o.setLatLng([o.lat,o.lng]);MK.d.setLatLng([d.lat,d.lng]);MK.o.setOpacity(1);MK.d.setOpacity(1);
  setTimeout(()=>{MAP.invalidateSize();if(!keepView)MAP.fitBounds(L.latLngBounds([[o.lat,o.lng],[d.lat,d.lng]]),{paddingTopLeft:[40,innerWidth>=900?60:110],paddingBottomRight:[40,innerWidth>=900?60:50]})},60);
 }
 async function movePin(k,ll){
