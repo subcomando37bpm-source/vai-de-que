@@ -214,7 +214,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 16 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 17 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -334,6 +334,13 @@ function uberWeb(){
  return 'https://m.uber.com/ul/?'+p.toString();
 }
 const UBA={lat:-19.7472,lng:-47.9381};
+// Apps locais: para incluir um app novo basta acrescentar uma linha (nome, pacote Android e link da App Store).
+// No Android abre o app instalado direto pela Play Store (market://launch); se não estiver instalado, mostra a página para baixar.
+const LOCAL=[
+ {nm:'Buenos Driver',pkg:'br.com.driver2000.passenger.drivermachine',ios:'https://apps.apple.com/br/app/2000-driver/id6753876707',ic:'🚖',bg:'#f2b705',ink:'#111',sub:'App de Uberaba, motoristas da cidade'},
+ {nm:'Te Levo Mobile',pkg:'br.com.televomobilearaxa.passenger.drivermachine',ios:'https://apps.apple.com/br/app/te-levo-mobile/id1602300920',ic:'🚘',bg:'#1d3c8f',sub:'App de Uberaba e região'}
+];
+function appLink(a){const play='https://play.google.com/store/apps/details?id='+a.pkg;if(android)return a.deep?a.deep(R):'intent://launch?id='+a.pkg+'#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url='+encodeURIComponent(play)+';end';return ios?a.ios:play}
 function others(){
  const out=[],o=R.o&&R.o.lat?R.o:null,d=R.d&&R.d.lat?R.d:null;
  const od=(o?encodeURIComponent(o.lat+','+o.lng):encodeURIComponent(R.oTxt))+'&destination='+(d?encodeURIComponent(d.lat+','+d.lng):encodeURIComponent(R.dTxt));
@@ -342,8 +349,7 @@ function others(){
  if(R.km<=3)out.push({ic:'🚶',bg:'#e9ecef',ink:'#111',nm:'A pé',sub:'cerca de '+Math.round(R.km*13)+' min',price:'Grátis',href:gm('walking'),cheap:1});
  if(R.km<=8)out.push({ic:'🚲',bg:'#e9ecef',ink:'#111',nm:'Bicicleta',sub:'cerca de '+Math.round(R.km*4.5+2)+' min',price:'Grátis',href:gm('bicycling')});
  out.push({ic:'🚌',bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?'R$ 6,00':'Ver',small:inUba?'R$ 7,00 em dinheiro':'',href:gm('transit')});
- if(inUba){out.push({ic:'🚖',bg:'#f2b705',ink:'#111',nm:'Buenos Driver',sub:'App de Uberaba, motoristas da cidade',price:'No app',small:'preço no app',href:'https://www.buenosdrivers.com.br/',cp:1});
-  out.push({ic:'🚘',bg:'#1d3c8f',nm:'Te Levo Mobile',sub:'App de Uberaba e região',price:'No app',small:'preço no app',href:ios?'https://apps.apple.com/br/app/te-levo-mobile/id1602300920':'https://play.google.com/store/apps/details?id=br.com.televomobilearaxa.passenger.drivermachine',cp:1})}
+ if(inUba)for(const a of LOCAL)out.push({ic:a.ic,bg:a.bg,ink:a.ink,nm:a.nm,sub:a.sub,price:'No app',small:'preço no app',href:appLink(a),cp:a.nm,same:android});
  out.push({ic:'🤝',bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
@@ -356,7 +362,7 @@ function render(){
   <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}<em>${r.o.tp==='moto'?'🏍️':'🚗'}</em></span>
   <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">✓ Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
   <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`};
- const oth=x=>`<a class="tk"${x.cp?' data-cp="1"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'" target="_blank" rel="noopener"'}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
+ const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
  const car=all.filter(r=>r.o.tp==='carro'),moto=all.filter(r=>r.o.tp==='moto'),ot=others();
  const show=k=>filt==='todos'||filt===k;
  out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
@@ -382,12 +388,12 @@ document.addEventListener('click',e=>{if(e.target.id!=='tShare'||!R)return;const
 if(location.hash==='#falhou')setTimeout(()=>toast('Esse modo não funcionou (o inDrive não aceitou).'),800);
 // Cópia garantida: execCommand é síncrono (funciona antes de trocar de app); clipboard API como reforço
 function copyTxt(s){let ok=false;try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);ok=document.execCommand('copy');a.remove()}catch(_){}try{navigator.clipboard.writeText(s).catch(()=>{})}catch(_){}return ok}
-function showCopy(dest){const t=$('#t');t.innerHTML='✅ <b>Destino copiado:</b> '+esc(dest)+'<br>No inDrive, toque em <b>Para onde?</b>, segure o dedo no campo e toque em <b>Colar</b>.';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
+function showCopy(dest,nm){const t=$('#t');t.innerHTML='✅ <b>Destino copiado:</b> '+esc(dest)+'<br>No '+esc(nm||'inDrive')+', toque em <b>Para onde?</b>, segure o dedo no campo e toque em <b>Colar</b>.';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 $('#out').addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
  if(t.dataset.go){e.preventDefault();showTab(t.dataset.go);carHome();return}
- if(!t.dataset.app){if(t.dataset.cp){copyTxt((R.d&&R.d.endereco)||R.dTxt);toast('Destino copiado. No app, cole em "Para onde?".')}return}
+ if(!t.dataset.app){if(t.dataset.cp){const dest=(R.d&&R.d.endereco)||R.dTxt;copyTxt(dest);e.preventDefault();showCopy(dest,t.dataset.cp);const href=t.href;setTimeout(()=>{location.href=href},1500)}return}
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
  store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});
  if(t.dataset.direct){copyTxt(dest);
