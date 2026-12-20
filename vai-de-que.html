@@ -290,7 +290,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 38<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 39<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
@@ -385,10 +385,13 @@ const obsAll=()=>(store.get(OBS_KEY)||[]).concat(SHARED,SEED);
 function factor(o){
  const now=Date.now(),obs=obsAll();
  const agg=list=>{let sw=0,sl=0;for(const x of list){const r=x.real/x.raw;if(!(r>0.3&&r<4))continue;const w=Math.pow(.5,(now-x.ts)/(30*864e5));sw+=w;sl+=w*Math.log(r)}return{sw,sl}};
- const lvl=[agg(obs.filter(x=>x.nm===o.nm)),agg(obs.filter(x=>x.app===o.app&&x.nm!==o.nm)),agg(obs.filter(x=>x.app!==o.app))];
+ // App local (Te Levo, Buenos, Maxim...): cada um aprende só com os preços dele; preço de app local também não mexe nos outros apps
+ if(o.app==='local'){const a=agg(obs.filter(x=>x.app==='local'&&x.nm===o.nm));return{f:Math.exp(a.sl/(a.sw+.5)),n:obs.filter(x=>x.app==='local'&&x.nm===o.nm).length}}
+ const big=obs.filter(x=>x.app!=='local');
+ const lvl=[agg(big.filter(x=>x.nm===o.nm)),agg(big.filter(x=>x.app===o.app&&x.nm!==o.nm)),agg(big.filter(x=>x.app!==o.app))];
  // peso: categoria 1, mesmo app 0,6, outros apps 0,25; prior neutro com peso 0,5
  const W=[1,.6,.25];let sw=.5,sl=0,n=0;lvl.forEach((a,i)=>{sw+=a.sw*W[i];sl+=a.sl*W[i]});
- n=obs.filter(x=>x.nm===o.nm||x.app===o.app).length;
+ n=big.filter(x=>x.nm===o.nm||x.app===o.app).length;
  return{f:Math.exp(sl/sw),n};
 }
 function price(o,km,mn){const raw=rawPrice(o,km,mn),L=factor(o),v=raw*L.f;return{lo:v*.9,hi:v*1.15,mid:v,raw,n:L.n}}
