@@ -248,7 +248,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 23 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 24<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -288,7 +288,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <div class="row"><button type="button" class="sw" style="width:auto" id="shX">Voltar</button><a class="btn go" id="shA" href="#">Abrir app</a></div>
   <p id="shF" hidden style="font-size:14px;color:var(--mut);margin:12px 0 0">Não abriu? Se o app não estiver instalado, <a id="shS" href="#" target="_blank" rel="noopener" style="color:var(--blue)">baixe na loja</a>.</p>
 </div></div>
-<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><div><b id="askS" style="font-size:14px">Que nota você dá?</b><div class="stars" id="stars"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div></div><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
+<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><div><b id="askS" style="font-size:14px">Que nota você dá?</b><div class="stars" id="stars"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div><b style="font-size:14px">💜 E o Vai de quê? Que nota você dá para o nosso site?</b><div class="stars" id="stars2"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div></div><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
 <div class="chat" id="chat" role="dialog" aria-modal="true" aria-label="Conversa da carona"><header><button type="button" class="sw" id="chX" aria-label="Voltar">←</button><b id="chN">Conversa</b><button type="button" class="sw" id="chB">Bloquear</button><button type="button" class="sw" id="chR">Denunciar</button></header><p class="tip" id="chT">🔒 Só vocês dois veem esta conversa. Combine local e horário em lugar público; não envie documentos nem senhas.</p><div class="msgs" id="chM"></div><form id="chF"><input id="chI" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem"><button class="go" style="flex:none">Enviar</button></form></div>
 <div class="toast" id="t"></div>
 <script>
@@ -632,18 +632,20 @@ function maybeAsk(){
  if(age>3*3600e3){store.set('vdq-pend',null);return}
  if(age<8000||document.hidden)return;
  $('#askT').textContent='💬 Ajude a comunidade: quanto deu o '+p.nm+'? (estimamos '+brl(p.est)+')';
- $('#askV').value='';STARS=0;paintStars();$('#askS').textContent='⭐ Que nota você dá para o '+p.nm+'?';$('#ask').classList.add('on');
+ $('#askV').value='';STARS=0;STARS2=0;paintStars();$('#askS').textContent='⭐ Que nota você dá para o '+p.nm+'?';$('#ask').classList.add('on');
 }
-let STARS=0;
-function paintStars(){for(const b of document.querySelectorAll('#stars button'))b.classList.toggle('on',+b.dataset.s<=STARS)}
+let STARS=0,STARS2=0;
+function paintStars(){for(const b of document.querySelectorAll('#stars button'))b.classList.toggle('on',+b.dataset.s<=STARS);for(const b of document.querySelectorAll('#stars2 button'))b.classList.toggle('on',+b.dataset.s<=STARS2)}
 $('#stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;STARS=+b.dataset.s;paintStars()});
+$('#stars2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;STARS2=+b.dataset.s;paintStars()});
 function closeAsk(){$('#ask').classList.remove('on');store.set('vdq-pend',null)}
 $('#askX').onclick=closeAsk;
 $('#askF').addEventListener('submit',e=>{
  e.preventDefault();const p=store.get('vdq-pend');
  const v=parseFloat(String($('#askV').value).replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
  if(!p)return;const hasV=v>1&&v<2000;
- if(!hasV&&!STARS){toast('Informe quanto deu ou toque nas estrelas.');$('#askV').focus();return}
+ if(STARS2)sendRate({nm:'Vai de quê',app:'vdq',stars:STARS2,lat:p.lat,lng:p.lng});
+ if(!hasV&&!STARS){if(STARS2){toast('Obrigado pela nota!');closeAsk();return}toast('Informe quanto deu ou toque nas estrelas.');$('#askV').focus();return}
  if(STARS)sendRate({nm:p.nm,app:p.app,stars:STARS,lat:p.lat,lng:p.lng});
  if(hasV){const obs=store.get(OBS_KEY)||[];obs.push(Object.assign({},p,{real:v}));store.set(OBS_KEY,obs.slice(-300));sendObs(Object.assign({},p,{real:v}))}
  else toast('Obrigado pela nota!');
@@ -673,7 +675,7 @@ async function loadShared(){
  const F=window.FB;if(!F||!F.user())return;
  const c=HERE||(R&&R.o&&R.o.lat?R.o:null)||{lat:-19.7472,lng:-47.9381};
  try{const me=F.user().uid;SHARED=(await F.loadObs(c.lat,c.lng)).filter(x=>x.uid!==me);if(R)render()}catch(e){}
- try{RATES=await F.loadRates(c.lat,c.lng);if(R)render()}catch(e){}
+ try{RATES=await F.loadRates(c.lat,c.lng);const vr=rateOf('vdq','');$('#vdqRate').textContent=vr?' · Vai de quê ★ '+vr.avg.toFixed(1).replace('.',',')+' ('+vr.n+')':'';if(R)render()}catch(e){}
  if((store.get(RQ)||[]).length)sendRate();
 }
 // ===== Carona =====
