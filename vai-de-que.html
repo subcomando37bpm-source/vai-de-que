@@ -256,7 +256,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 28<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 29<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -766,7 +766,7 @@ async function searchRides(){
 }
 $('#cProc').onclick=()=>carHome();
 async function mineCard(x){
- const F=window.FB;let ints=[];try{ints=await F.interests(x.id)}catch(e){}
+ const F=window.FB;let ints=[];try{ints=(await F.interests(x.id)).filter(i=>i.uid!==x.uid)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
  const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
  return rideCard(x,'<span class="own">👤 Sua carona</span>'+(x._pend?'<span class="tag p">🔔 '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
@@ -810,6 +810,9 @@ $('#cList').addEventListener('click',async e=>{
  const cv=e.target.closest('.cv');if(cv){openChat(cv.dataset.cid,cv.dataset.n);return}
  const b=e.target.closest('[data-act]');if(!b)return;const card=b.closest('.rc[data-id]')||b.closest('.rc').parentElement.closest('.rc[data-id]');
  const id=card&&card.dataset.id,owner=card&&card.dataset.uid,act=b.dataset.act,F=window.FB;
+ // Ninguém conversa, demonstra interesse ou aceita na própria carona
+ const meU=F&&F.user()&&F.user().uid;
+ if(meU&&(((act==='int'||act==='contact'||act==='blk'||act==='rep')&&owner===meU&&!b.dataset.u)||(act==='chat'&&(b.dataset.u?b.dataset.u===meU:owner===meU))||(act==='acc'&&b.dataset.u===meU))){toast('Esta carona é sua. Você não pode conversar, se interessar ou aceitar a si mesmo.');return}
  try{
   if(act==='int'){
    if(!needGoogle())return;
