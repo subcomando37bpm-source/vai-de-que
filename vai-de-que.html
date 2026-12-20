@@ -73,6 +73,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .lrn{font-size:12px;color:var(--mut);display:block}
 #map{height:320px;border-radius:12px;margin-top:10px;position:relative;z-index:0}
 .maph{font-size:13px;color:var(--mut);margin-top:6px}
+.sug{display:grid;gap:4px;margin:-6px 0 10px}
+.sug:empty{display:none}
+.sug button{justify-content:flex-start;text-align:left;min-height:44px;background:var(--blue2);color:var(--ink);font-weight:400;font-size:15px;padding:6px 12px}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -84,16 +88,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 <main>
 <form class="box" id="f">
   <label class="fld"><i></i><input id="o" placeholder="De onde? Ex.: Rua Artur Machado, 100, Uberaba" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização">📍 Aqui</button></label>
+  <div class="sug" id="sug-o"></div>
   <label class="fld"><i class="d"></i><input id="d" placeholder="Para onde? Ex.: Shopping Uberaba" autocomplete="off" required></label>
+  <div class="sug" id="sug-d"></div>
   <div class="row"><button type="button" class="sw" id="sw" aria-label="Inverter origem e destino">⇅</button><button type="button" class="sw" style="width:auto" id="mapb">🗺️ Mapa</button><button class="go" id="go">Comparar preços</button></div>
   <details class="man" id="man"><summary>Ajustar distância e tempo manualmente</summary>
     <div class="row"><label>km <input id="km" type="number" min="0.5" step="0.1" inputmode="decimal"></label><label>min <input id="mn" type="number" min="1" step="1" inputmode="numeric"></label><button type="button" class="sw" style="width:auto" id="ap">Aplicar</button></div>
   </details>
-  <div id="mapw" hidden><div id="map"></div><div class="maph">Arraste o alfinete 🔵 (origem) ou 🔴 (destino) para o lugar certo. Tocar no mapa leva o 🔴 destino até ali.</div></div>
+  <div id="mapw" hidden><div class="mrow">Tocar no mapa coloca o alfinete de: <button type="button" class="chip" id="mo" aria-pressed="false">🔵 Origem</button><button type="button" class="chip" id="md" aria-pressed="true">🔴 Destino</button></div><div id="map"></div><div class="maph">Escolha acima qual alfinete quer mudar e toque no lugar certo do mapa. Também dá para segurar e arrastar o alfinete.</div></div>
   <div class="err" id="err" hidden></div>
 </form>
 <div id="out"></div>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 7</small></p>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 8</small></p>
 </main>
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="box">
   <h2 id="shT"></h2><p id="shP" style="margin:0;color:var(--mut)"></p>
@@ -265,14 +271,17 @@ function loadLeaflet(){
  return new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
   const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 }
-const pinIcon=c=>L.divIcon({className:'',html:'<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:'+c+';transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px #0006"></div>',iconSize:[28,28],iconAnchor:[14,30]});
+const pinIcon=c=>L.divIcon({className:'',html:'<div style="width:34px;height:34px;border-radius:50% 50% 50% 0;background:'+c+';transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px #0006"></div>',iconSize:[34,34],iconAnchor:[17,38]});
+let MODE='d';
+function setMode(k){MODE=k;$('#mo').setAttribute('aria-pressed',k==='o');$('#md').setAttribute('aria-pressed',k==='d')}
+$('#mo').onclick=()=>setMode('o');$('#md').onclick=()=>setMode('d');
 async function showMap(o,d,keepView){
  try{await loadLeaflet()}catch(e){showErr('Não consegui carregar o mapa. Confira a internet.');return}
  $('#mapw').hidden=false;
  if(!MAP){
   MAP=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
   for(const k of ['o','d']){MK[k]=L.marker([o.lat,o.lng],{draggable:true,autoPan:true,icon:pinIcon(k==='o'?'#2346d8':'#ff5a36')}).addTo(MAP);MK[k].on('dragend',()=>movePin(k,MK[k].getLatLng()))}
-  MAP.on('click',e=>{MK.d.setLatLng(e.latlng);movePin('d',e.latlng)});
+  MAP.on('click',e=>{MK[MODE].setLatLng(e.latlng);movePin(MODE,e.latlng)});
   keepView=false;
  }
  MK.o.setLatLng([o.lat,o.lng]);MK.d.setLatLng([d.lat,d.lng]);
@@ -291,6 +300,30 @@ $('#mapb').onclick=()=>{
  const dd=PIN.d||{lat:c.lat+.008,lng:c.lng+.008};
  showMap(c,dd);toast('Arraste os alfinetes ou toque no mapa para marcar o destino.');
 };
+// Sugestões de endereço enquanto digita (Photon / OpenStreetMap)
+const sugT={},sugN={o:0,d:0};
+async function suggest(k){
+ const q=$('#'+k).value.trim(),box=$('#sug-'+k);
+ if(q.length<3||q===HERE_TXT||(PIN[k]&&q===PIN[k].txt)){box.innerHTML='';return}
+ const my=++sugN[k],near=HERE||PIN.o||(R&&R.o&&R.o.lat?R.o:null)||{lat:-19.7472,lng:-47.9381};
+ let list=[];
+ try{const r=await jget('https://photon.komoot.io/api/?limit=7&q='+encodeURIComponent(q)+BR+'&lat='+near.lat+'&lon='+near.lng,6000);
+  const seen=new Set();for(const f of r.features||[]){const t=phoShort(f.properties||{});if(!t||seen.has(t))continue;seen.add(t);list.push({txt:t,lat:+f.geometry.coordinates[1].toFixed(6),lng:+f.geometry.coordinates[0].toFixed(6)})}}catch(e){}
+ if(my!==sugN[k]||$('#'+k).value.trim()!==q)return;
+ box._list=list.slice(0,6);
+ box.innerHTML=box._list.map((x,i)=>'<button type="button" data-i="'+i+'">📍 '+esc(x.txt)+'</button>').join('');
+}
+for(const k of ['o','d']){
+ const inp=$('#'+k),box=$('#sug-'+k);
+ inp.addEventListener('input',()=>{clearTimeout(sugT[k]);sugT[k]=setTimeout(()=>suggest(k),300)});
+ inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},300));
+ box.addEventListener('pointerdown',e=>e.preventDefault());
+ box.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const x=box._list[+b.dataset.i];if(!x)return;
+  PIN[k]={lat:x.lat,lng:x.lng,txt:x.txt};inp.value=x.txt;if(k==='o')HERE=null;box.innerHTML='';
+  if($('#o').value.trim()&&$('#d').value.trim())$('#f').requestSubmit();else $(k==='o'?'#d':'#o').focus();
+ });
+}
 async function geo(oTxt,dTxt,here){
  NETERR='';let o;
  if(here)o={endereco:(await reverse(here))||HERE_TXT,lat:here.lat,lng:here.lng};
