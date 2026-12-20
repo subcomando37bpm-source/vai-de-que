@@ -66,6 +66,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .sheet h2{margin:0 0 6px;font-size:22px}
 .sheet ol{padding-left:20px;margin:10px 0 16px}
 .err{color:var(--coral);font-size:14px;margin-top:8px}
+.ask{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,94vw);background:var(--card);border:2px solid var(--blue);border-radius:16px;box-shadow:0 10px 30px #0004;padding:14px;z-index:6;display:none}
+.ask.on{display:block}
+.ask p{margin:0 0 8px;font-weight:600}
+.ask input{width:120px;font:inherit;font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.lrn{font-size:12px;color:var(--mut);display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -85,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
   <div class="err" id="err" hidden></div>
 </form>
 <div id="out"></div>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. <small>Versão 5</small></p>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 6</small></p>
 </main>
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="box">
   <h2 id="shT"></h2><p id="shP" style="margin:0;color:var(--mut)"></p>
@@ -93,6 +98,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
   <div class="row"><button type="button" class="sw" style="width:auto" id="shX">Voltar</button><a class="btn go" id="shA" href="#">Abrir app</a></div>
   <p id="shF" hidden style="font-size:14px;color:var(--mut);margin:12px 0 0">Não abriu? Se o app não estiver instalado, <a id="shS" href="#" target="_blank" rel="noopener" style="color:var(--blue)">baixe na loja</a>.</p>
 </div></div>
+<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small style="color:var(--mut)">Com isso as próximas estimativas ficam mais perto do preço real.</small></div>
 <div class="toast" id="t"></div>
 <script>
 {
@@ -131,7 +137,22 @@ let R=null,filt='todos',sample=null;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
 const peak=()=>{const h=new Date().getHours(),w=new Date().getDay();return w>0&&w<6&&((h>=7&&h<9)||(h>=17&&h<20))};
-function price(o,km,mn){const v=Math.max(o.min,o.b+o.k*km+o.m*mn)*(peak()&&o.app!=='indrive'?1.25:1);return{lo:v*.9,hi:v*1.15,mid:v}}
+function rawPrice(o,km,mn){return Math.max(o.min,o.b+o.k*km+o.m*mn)*(peak()&&o.app!=='indrive'?1.25:1)}
+// Aprendizado: cada preço real vira uma razão real/estimativa-base. Usa a categoria; sem dados dela, o app; sem dados do app, a média geral (mais fraca).
+// Ponto de partida: 1 corrida real em Uberaba (20/12/2026): UberX estimado 10,71, real 14,71.
+const SEED=[{nm:'UberX',app:'uber',raw:10.71,real:14.71,ts:Date.parse('2026-12-20T11:00:00Z'),seed:1}];
+const OBS_KEY='vdq-obs';
+const obsAll=()=>(store.get(OBS_KEY)||[]).concat(SEED);
+function factor(o){
+ const now=Date.now(),obs=obsAll();
+ const agg=list=>{let sw=0,sl=0;for(const x of list){const r=x.real/x.raw;if(!(r>0.3&&r<4))continue;const w=Math.pow(.5,(now-x.ts)/(30*864e5));sw+=w;sl+=w*Math.log(r)}return{sw,sl}};
+ const lvl=[agg(obs.filter(x=>x.nm===o.nm)),agg(obs.filter(x=>x.app===o.app&&x.nm!==o.nm)),agg(obs.filter(x=>x.app!==o.app))];
+ // peso: categoria 1, mesmo app 0,6, outros apps 0,25; prior neutro com peso 0,5
+ const W=[1,.6,.25];let sw=.5,sl=0,n=0;lvl.forEach((a,i)=>{sw+=a.sw*W[i];sl+=a.sl*W[i]});
+ n=obs.filter(x=>x.nm===o.nm||x.app===o.app).length;
+ return{f:Math.exp(sl/sw),n};
+}
+function price(o,km,mn){const raw=rawPrice(o,km,mn),L=factor(o),v=raw*L.f;return{lo:v*.9,hi:v*1.15,mid:v,raw,n:L.n}}
 const PLAY=a=>'https://play.google.com/store/apps/details?id='+a;
 function uberLink(){
  const web=uberWeb(),q=web.split('?')[1];
@@ -166,15 +187,16 @@ function render(){
  out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · cerca de ${Math.round(R.mn)} min${peak()?' · <span class="tag c">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Conferir rota no Maps</a></div>
  <div class="route" style="margin-top:-6px"><small style="color:var(--mut)">${esc((R.o&&R.o.endereco)||R.oTxt)} → ${esc((R.d&&R.d.endereco)||R.dTxt)}</small></div>
  <div class="chips">${['todos','carro','moto'].map(c=>`<button class="chip" data-f="${c}" aria-pressed="${filt===c}">${c==='todos'?'Todos':c==='carro'?'Carro':'Moto'}</button>`).join('')}</div>
- <div class="list">${rows.map(r=>{const a=APPS[r.o.app];return`<a class="tk" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}">
+ <div class="list">${rows.map(r=>{const a=APPS[r.o.app];return`<a class="tk" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}" data-raw="${r.p.raw.toFixed(2)}" data-est="${r.p.mid.toFixed(2)}">
   <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}</span>
-  <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.i===cheapCar&&r.i!==cheapest?'<span class="tag">Carro mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}</span>
+  <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.i===cheapCar&&r.i!==cheapest?'<span class="tag">Carro mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
   <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`}).join('')}</div>`;
 }
 $('#out').addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
+ store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now()});
  if(t.dataset.direct){try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
   const t0=Date.now();setTimeout(()=>{if(!document.hidden&&Date.now()-t0<4000)toast('Destino copiado. Se o '+APPS[app].n+' não abriu, abra pela tela inicial e cole o endereço.')},2000);return}
  e.preventDefault();
@@ -260,6 +282,26 @@ $('#f').addEventListener('submit',async e=>{
  }finally{b.disabled=false;b.textContent='Comparar preços'}
 });
 const last=store.get('vdq-last');if(last){$('#o').value=last.o||'';$('#d').value=last.d||''}
+// Pergunta "Quanto deu?" quando a pessoa volta do app
+function maybeAsk(){
+ const p=store.get('vdq-pend');if(!p)return;
+ const age=Date.now()-p.ts;
+ if(age>3*3600e3){store.set('vdq-pend',null);return}
+ if(age<8000||document.hidden)return;
+ $('#askT').textContent='Quanto deu o '+p.nm+'? (estimamos '+brl(p.est)+')';
+ $('#askV').value='';$('#ask').classList.add('on');
+}
+function closeAsk(){$('#ask').classList.remove('on');store.set('vdq-pend',null)}
+$('#askX').onclick=closeAsk;
+$('#askF').addEventListener('submit',e=>{
+ e.preventDefault();const p=store.get('vdq-pend');
+ const v=parseFloat(String($('#askV').value).replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+ if(!p||!(v>1&&v<2000)){$('#askV').focus();return}
+ const obs=store.get(OBS_KEY)||[];obs.push(Object.assign({},p,{real:v}));store.set(OBS_KEY,obs.slice(-300));
+ closeAsk();toast('Obrigado! As próximas estimativas do '+p.nm+' já usam esse preço.');if(R)render();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(maybeAsk,600)});
+window.addEventListener('pageshow',()=>setTimeout(maybeAsk,600));
 // pede a localização ao abrir
 if(!($('#o').value))setTimeout(()=>$('#loc').click(),400);
 }
