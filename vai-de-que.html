@@ -173,6 +173,8 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 .wb .skip{background:none;color:var(--mut);width:100%;font-weight:500;font-size:15px;margin-top:6px}
 .chk{display:flex!important;grid-template-columns:none!important;gap:10px!important;align-items:flex-start;font-weight:400!important;font-size:14px!important;color:var(--mut)}
 .chk input{width:22px;height:22px;flex:none;margin:0}
+.vok{margin:0;font-size:14px;color:var(--ok);font-weight:600}
+.vbadge{display:inline-block;font-size:12px;color:var(--ok);background:var(--ok2);border-radius:8px;padding:1px 7px;margin-left:4px}
 @media(min-width:900px){:root{--mapH:100dvh}main{position:fixed;left:24px;top:24px;bottom:96px;margin:0;width:420px;border-radius:22px;overflow:auto;min-height:0}.top{left:auto}body{padding:0}.tabs{left:24px;right:auto;width:420px;bottom:24px;border-radius:18px;border:0;box-shadow:0 4px 20px #0003}.toast,.ask{left:468px;transform:none}#mapw{left:calc(50% + 220px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -229,7 +231,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 19 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 20 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -251,11 +253,15 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   </div>
   <form id="w2" class="pf" hidden>
    <h2>Complete seu cadastro</h2>
-   <p class="maph" style="margin:-4px 0 4px">É assim que as pessoas vão te ver na carona.</p>
-   <label>Nome <input id="wName" required maxlength="40" autocomplete="name"></label>
+   <p class="maph" style="margin:-4px 0 4px">Para a segurança de todos na carona. Seu CPF, telefone e e-mail ficam guardados só para você; na carona os outros veem apenas seu primeiro nome e a inicial do sobrenome.</p>
+   <p class="vok" id="wMail"></p>
+   <label>Nome completo <input id="wName" required maxlength="80" autocomplete="name" placeholder="Como no seu documento"></label>
+   <label>CPF <input id="wCpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label>
    <label>WhatsApp com DDD <input id="wPhone" type="tel" required placeholder="(34) 99999-9999" autocomplete="tel"></label>
+   <p class="err" id="wErr" hidden></p>
    <label class="chk"><input type="checkbox" id="wOk" required> Concordo em tratar todos com respeito, combinar encontros em lugar público e não cobrar mais que a divisão dos custos na carona.</label>
-   <button class="go" style="margin-top:6px">Começar</button>
+   <button class="go" style="margin-top:6px">Confirmar cadastro</button>
+   <button type="button" class="sw" id="w2Skip" style="width:100%">Agora não (só ver preços)</button>
   </form>
  </div>
 </div>
@@ -649,7 +655,7 @@ const waLink=(ph,txt)=>'https://wa.me/'+(String(ph).replace(/\D/g,'').replace(/^
 const blocked=()=>store.get('vdq-block')||[];
 let CKIND='oferta';
 function needRoute(){if(R&&R.o&&R.o.lat&&R.d&&R.d.lat)return true;toast('Primeiro diga de onde e para onde você vai.');showTab('tabRide');setTimeout(()=>$('#d').focus(),300);return false}
-function needGoogle(){const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return false}if(F.isGoogle())return true;toast('Entre com sua conta Google para usar a carona.');$('#cLogin')&&$('#cLogin').focus();return false}
+function needGoogle(){const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return false}if(F.isGoogle()){if(prof().v===2)return true;toast('Complete seu cadastro (nome completo e CPF) para usar a carona.');checkWelcome.force=1;checkWelcome();checkWelcome.force=0;return false}toast('Entre com sua conta Google para usar a carona.');$('#cLogin')&&$('#cLogin').focus();return false}
 function userBar(){
  const F=window.FB,u=F&&F.user();
  acctUI();
@@ -807,8 +813,8 @@ function acctUI(){
  $('#meB').innerHTML=photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤';
  const n=(store.get(OBS_KEY)||[]).length;
  if(!g){$('#aBox').innerHTML='<p class="maph" style="margin-top:-6px">Crie sua conta para usar a carona e ajudar a melhorar os preços de todo mundo.</p><button type="button" class="btn gbtn" id="aLogin"><b>G</b> Criar conta / entrar com Google</button><div class="stat"><div><b>'+n+'</b><small>preços reais informados</small></div><div><b>0</b><small>caronas</small></div></div>';return}
- $('#aBox').innerHTML='<div class="prof"><div class="av">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤')+'</div><div><b style="font-size:19px">'+esc(u.displayName||p.name||'Você')+'</b><br><small class="maph">Conta Google conectada</small></div></div>'
-  +'<form class="pf" id="aF"><label>Nome que aparece na carona <input id="aName" maxlength="40" value="'+esc(u.displayName||p.name||'')+'"></label><label>WhatsApp com DDD <input id="aPhone" type="tel" value="'+esc(store.get('vdq-phone')||p.phone||'')+'" placeholder="(34) 99999-9999"></label><button class="go">Salvar</button></form>'
+ $('#aBox').innerHTML='<div class="prof"><div class="av">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤')+'</div><div><b style="font-size:19px">'+esc(u.displayName||p.name||'Você')+'</b><br><small class="maph">'+(p.v===2?'<span class="vbadge">✓ Cadastro completo</span> ':'')+(u.emailVerified?'<span class="vbadge">✓ E-mail</span>':'')+'</small></div></div>'
+  +'<form class="pf" id="aF"><p class="maph">Nome completo: <b>'+esc(p.name||'—')+'</b><br>Na carona aparece: <b>'+esc(u.displayName||'—')+'</b></p><label>WhatsApp com DDD <input id="aPhone" type="tel" value="'+esc(store.get('vdq-phone')||p.phone||'')+'" placeholder="(34) 99999-9999"></label><button class="go">Salvar</button></form>'
   +'<div class="stat"><div><b>'+n+'</b><small>preços reais informados</small></div><div><b id="aRides">…</b><small>caronas publicadas</small></div></div>'
   +'<button type="button" class="sw" id="aOut" style="width:100%">Sair da conta</button>';
  F.myRides().then(L=>{const e=$('#aRides');if(e)e.textContent=L.length}).catch(()=>{const e=$('#aRides');if(e)e.textContent='–'});
@@ -818,10 +824,10 @@ $('#aBox').addEventListener('click',async e=>{
  if(e.target.id==='aOut'){store.set('vdq-g',0);await window.FB.logout();toast('Você saiu da conta.')}
 });
 $('#aBox').addEventListener('submit',async e=>{
- e.preventDefault();const nm=$('#aName').value.trim(),ph=$('#aPhone').value.trim();
- if(ph&&ph.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
- store.set('vdq-prof',Object.assign(prof(),{name:nm,phone:ph}));if(ph)store.set('vdq-phone',ph);
- try{if(nm)await window.FB.setName(nm)}catch(_){}
+ e.preventDefault();const ph=$('#aPhone').value.trim();
+ if(!phoneOk(ph)){toast('Esse celular não parece válido. Use DDD + número.');return}
+ store.set('vdq-prof',Object.assign(prof(),{phone:ph}));store.set('vdq-phone',ph);
+ try{await window.FB.savePhone(ph)}catch(_){}
  toast('Dados salvos.');acctUI();userBar();
 });
 // ===== Boas-vindas / cadastro no início =====
@@ -836,19 +842,37 @@ async function doLogin(){
 $('#wG').onclick=doLogin;
 $('#wG').disabled=false;$('#wMsg').textContent='Usamos sua conta Google: sem senha nova para decorar.';
 $('#wSkip').onclick=()=>{try{sessionStorage.setItem('vdq-skip','1')}catch(_){}closeWelcome()};
+// Validações grátis: CPF pelos dígitos verificadores, nome completo, celular brasileiro
+function cpfOk(v){const c=String(v).replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;const d=k=>{let s=0;for(let i=0;i<k;i++)s+=+c[i]*(k+1-i);const r=(s*10)%11;return r===10?0:r};return d(9)===+c[9]&&d(10)===+c[10]}
+const cpfMask=v=>{const c=v.replace(/\D/g,'').slice(0,11);return c.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')};
+const fullNameOk=n=>{const w=n.trim().split(/\s+/).filter(x=>x.replace(/[^A-Za-zÀ-ÿ]/g,'').length>=2);return w.length>=2&&!/[0-9@]/.test(n)&&!/\b[A-Za-zÀ-ÿ]\./.test(n)};
+const phoneOk=p=>{const d=p.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return /^[1-9][1-9]9\d{8}$/.test(d)||/^[1-9][1-9][2-5]\d{7}$/.test(d)};
+const pubName=n=>{const w=n.trim().split(/\s+/);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1).toLowerCase();return cap(w[0])+(w.length>1?' '+w[w.length-1].charAt(0).toUpperCase()+'.':'')};
+$('#w2Skip').onclick=()=>{try{sessionStorage.setItem('vdq-skip2','1')}catch(_){}closeWelcome()};
+$('#wCpf').addEventListener('input',e=>{e.target.value=cpfMask(e.target.value)});
 $('#w2').addEventListener('submit',async e=>{
- e.preventDefault();const nm=$('#wName').value.trim(),ph=$('#wPhone').value.trim();
- if(ph.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');$('#wPhone').focus();return}
- store.set('vdq-prof',{name:nm,phone:ph,ok:Date.now()});store.set('vdq-phone',ph);
- try{await window.FB.setName(nm)}catch(_){}
- closeWelcome();userBar();toast('Pronto, '+nm.split(' ')[0]+'! Para onde vamos?');
+ e.preventDefault();const nm=$('#wName').value.trim().replace(/\s+/g,' '),cpf=$('#wCpf').value.replace(/\D/g,''),ph=$('#wPhone').value.trim();
+ const bad=(m,el)=>{$('#wErr').textContent=m;$('#wErr').hidden=false;el.focus()};
+ if(!fullNameOk(nm))return bad('Escreva o nome completo, como no documento (nome e sobrenome, sem abreviar).',$('#wName'));
+ if(!cpfOk(cpf))return bad('Esse CPF não é válido. Confira os números.',$('#wCpf'));
+ if(!phoneOk(ph))return bad('Esse celular não parece válido. Use DDD + número, ex.: (34) 99999-9999.',$('#wPhone'));
+ $('#wErr').hidden=true;const b=e.submitter||$('#w2 .go');b.disabled=true;
+ try{await window.FB.saveProfile({name:nm,cpf,phone:ph});await window.FB.setName(pubName(nm))}
+ catch(err){b.disabled=false;return bad(err.message==='cpf-usado'?'Esse CPF já está cadastrado em outra conta. Se for seu, fale com o suporte.':'Não consegui salvar ('+(err.code||err.message)+'). Tente de novo.',$('#wCpf'))}
+ b.disabled=false;store.set('vdq-prof',{name:nm,phone:ph,ok:Date.now(),v:2});store.set('vdq-phone',ph);
+ closeWelcome();userBar();toast('Cadastro confirmado, '+pubName(nm).split(' ')[0]+'! Para onde vamos?');
 });
 function checkWelcome(){
  const F=window.FB,skip=(()=>{try{return sessionStorage.getItem('vdq-skip')}catch(_){return null}})();
  if(!F||!F.authReady())return;
  if(F&&F.isGoogle()){
   store.set('vdq-g',1);
-  if(!prof().ok){const u=F.user();$('#wName').value=$('#wName').value||u.displayName||'';$('#wPhone').value=$('#wPhone').value||store.get('vdq-phone')||'';welcome(2)}else closeWelcome();
+  if(prof().v!==2){const u=F.user();let sk2=null;try{sk2=sessionStorage.getItem('vdq-skip2')}catch(_){}
+   if(sk2&&!checkWelcome.force){closeWelcome()}else
+   F.loadProfile().then(pr=>{if(pr&&pr.cpf){store.set('vdq-prof',{name:pr.name,phone:pr.phone,ok:Date.now(),v:2});if(pr.phone)store.set('vdq-phone',pr.phone);closeWelcome();return}
+    $('#wName').value=$('#wName').value||(pr&&pr.name)||'';$('#wPhone').value=$('#wPhone').value||store.get('vdq-phone')||'';
+    $('#wMail').textContent=u.email?(u.emailVerified?'✓ E-mail confirmado pelo Google: ':'E-mail: ')+u.email:'';welcome(2)}).catch(()=>welcome(2))}
+  else closeWelcome();
   const fn=(F.user().displayName||prof().name||'').split(' ')[0];$('#hi').textContent=fn?'Olá, '+fn+'!':'Olá!';
   return;
  }
@@ -890,6 +914,12 @@ try{
   async contact(id){const s=await S.getDoc(S.doc(db,'rides',id,'private','contact'));return s.exists()?s.data().phone:null},
   async close(id){await S.updateDoc(ride(id),{status:'fechada'})},
   async remove(id){await S.deleteDoc(ride(id))},
+  async loadProfile(){const s=await S.getDoc(S.doc(db,'users',user.uid,'private','profile'));return s.exists()?s.data():null},
+  async saveProfile(p){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vdq-cpf:'+p.cpf));const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+   const cref=S.doc(db,'cpfs',h);let mine=false;try{const c=await S.getDoc(cref);if(c.exists()){if(c.data().uid!==user.uid)throw new Error('cpf-usado');mine=true}}catch(e){if(e.message==='cpf-usado'||e.code==='permission-denied')throw new Error('cpf-usado');throw e}
+   if(!mine)await S.setDoc(cref,{uid:user.uid,ts:S.serverTimestamp()});
+   await S.setDoc(S.doc(db,'users',user.uid,'private','profile'),{name:p.name,cpf:p.cpf,phone:p.phone,email:user.email||'',emailOk:!!user.emailVerified,ts:S.serverTimestamp()})},
+  async savePhone(ph){await S.updateDoc(S.doc(db,'users',user.uid,'private','profile'),{phone:ph})},
   async startChat(rideId,owner,other,names){const cid=rideId+'_'+other,ref=S.doc(db,'chats',cid);const s=await S.getDoc(ref);if(!s.exists())await S.setDoc(ref,{ride:rideId,users:[owner,other],names,last:'',lastTs:Date.now(),lastFrom:'',blocked:'',seen:{}});return cid},
   async myChats(){const s=await S.getDocs(S.query(S.collection(db,'chats'),S.where('users','array-contains',user.uid),S.limit(50)));return s.docs.map(d=>Object.assign({id:d.id},d.data()))},
   listenChat(cid,cb){let info=null,ms=[];const ref=S.doc(db,'chats',cid);
