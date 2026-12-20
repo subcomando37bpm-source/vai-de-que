@@ -122,6 +122,13 @@ body.srchm .sbar{display:flex}}
 .rc small{color:var(--mut)}
 .rc .row .sw,.rc .row .go{min-height:42px;font-size:15px}
 .wa{background:#25d366;color:#fff}
+.sec{border-radius:18px;padding:2px 10px 10px;margin-top:14px}
+.sec>.ch{margin:12px 2px 4px}
+.sec.mine{background:var(--acc2)}.sec.mine>.rc{background:#fff;border-color:#c9b5f5;border-left:5px solid var(--acc)}
+.sec.acc{background:var(--ok2)}.sec.acc>.rc{background:#fff;border-left:5px solid var(--ok)}
+.sec.city{background:var(--soft)}.sec.city>.rc{background:#fff;border-left:5px solid #9aa2b1}
+.sec.talk{background:#fff7e0}
+.own{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:8px;padding:2px 8px;width:max-content}
 .chat{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
 .chat.on{display:flex}
 .chat header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -231,7 +238,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 21 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 22 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -713,7 +720,7 @@ async function mineCard(x){
  const F=window.FB;let ints=[];try{ints=await F.interests(x.id)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
  const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
- return rideCard(x,(x._pend?'<span class="tag p">🔔 '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
+ return rideCard(x,'<span class="own">👤 Sua carona</span>'+(x._pend?'<span class="tag p">🔔 '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
 }
 // Tela de carona sempre atualizada: combinados, minhas caronas e o que tem na cidade
 let CARB=0,CARLAST=-1;
@@ -723,18 +730,18 @@ async function carHome(quiet){
  if(!quiet&&!$('#cList').innerHTML)$('#cList').innerHTML='<p class="maph">Carregando caronas…</p>';
  if(F.isGoogle()){let K=[];try{K=(await F.myChats()).filter(c=>!bl.includes(c.users.find(u=>u!==me)))}catch(e){}
   K.sort((a,b)=>b.lastTs-a.lastTs);const nw=K.filter(c=>c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0)).length;alert+=nw;
-  if(K.length)parts.push('<h2 class="ch">💬 Conversas'+(nw?' <span class="tag p">'+nw+' nova(s)</span>':'')+'</h2>'+K.slice(0,8).map(c=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário',un=c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0);return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(un?'<b class="nw">nova</b>':'')+'</button>'}).join(''))}
+  if(K.length)parts.push('<div class="sec talk"><h2 class="ch">💬 Conversas'+(nw?' <span class="tag p">'+nw+' nova(s)</span>':'')+'</h2>'+K.slice(0,8).map(c=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário',un=c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0);return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(un?'<b class="nw">nova</b>':'')+'</button>'}).join('')+'</div>')}
  let acc=[];try{acc=(await F.myAccepted()).filter(x=>x.uid!==me&&x.when>now-6*3600e3)}catch(e){}
  alert+=acc.length;
- if(acc.length)parts.push('<h2 class="ch">✅ Combinado com você</h2>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join(''));
+ if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">✅ Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
  if(F.isGoogle()){let L=[];try{L=(await F.myRides()).filter(x=>x.when>now-6*3600e3).sort((a,b)=>a.when-b.when)}catch(e){}
-  if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<h2 class="ch">📋 Minhas caronas</h2>'+h.join(''))}}
+  if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<div class="sec mine"><h2 class="ch">📋 Minhas caronas</h2><p class="maph">Publicadas por você. Só você vê os pedidos e os botões daqui.</p>'+h.join('')+'</div>')}}
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
  let C=[];try{C=(await F.listRides(c.lat,c.lng)).filter(x=>x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
  const rad=+$('#cRad').value;
  C.forEach(x=>{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=x.dD!=null&&x.dO<=rad&&x.dD<=rad});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
- parts.push('<h2 class="ch">📍 Na sua cidade agora'+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>'));
+ parts.push('<div class="sec city"><h2 class="ch">📍 Na sua cidade agora'+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
  if(!document.querySelector('#cList .cf'))$('#cList').innerHTML=parts.join('');
  const tb=document.querySelector('.tabs [data-tab=car]');tb.querySelector('.bd')?.remove();if(alert)tb.insertAdjacentHTML('beforeend','<b class="bd">'+alert+'</b>');
  if(CARLAST>=0&&alert>CARLAST)toast('🔔 Novidade na carona! Veja a aba Carona.');CARLAST=alert;
