@@ -26,7 +26,15 @@ body{background:var(--soft);color:var(--ink);font:16px/1.45 Inter,system-ui,-app
 .fab{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 10px #0003;font-size:18px;overflow:hidden}
 .fab img{width:100%;height:100%;object-fit:cover}
 .brand{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 2px 10px #0003;font-weight:800;font-size:15px}
-.mark{width:30px;height:30px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
+.mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#5b21b6);color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;flex:none;box-shadow:0 2px 6px #6d28d955}
+.mark .ic{width:62%;height:62%;stroke-width:2.4}
+.ic{width:1.15em;height:1.15em;vertical-align:-.22em;flex:none}
+.tabs .ic,.seg .ic{width:24px;height:24px;stroke-width:1.9}
+.lg>.ic{width:26px;height:26px}
+.lg em .ic{width:14px;height:14px;color:var(--ink)}
+.fab .ic{width:22px;height:22px}
+h2.ch .ic{color:var(--acc);margin-right:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.dot.o{background:#276ef1}.dot.d{background:#e5484d}
 #mapw{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;background:var(--card);border-radius:99px;padding:5px;box-shadow:0 2px 10px #0003}
 #mapw[hidden]{display:none}
 #mapw .chip{min-height:36px;font-size:14px;border:0;padding:0 12px}
@@ -185,7 +193,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 #welcome.on{display:block}
 .wh{background:linear-gradient(160deg,#7c3aed,#4c1d95);color:#fff;padding:48px max(24px,calc(50% - 220px)) 72px;position:relative;overflow:hidden}
 .wh:after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:38px solid #ffffff1a}
-.wh .mark{background:#fff;color:var(--acc);width:52px;height:52px;border-radius:16px;font-size:28px;margin-bottom:20px}
+.wh .mark{background:#fff;color:var(--acc);box-shadow:0 6px 20px #0003;width:52px;height:52px;border-radius:16px;font-size:28px;margin-bottom:20px}
 .wh h1{font-size:32px;margin:0 0 8px;color:#fff}
 .wh p{margin:0;opacity:.9;max-width:34ch;font-size:17px}
 .wb{max-width:480px;margin:-40px auto 0;background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px 32px;position:relative}
@@ -205,11 +213,11 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 <body>
 <div id="map" aria-label="Mapa"></div>
 <div class="top">
- <button type="button" class="fab" id="meB" aria-label="Minha conta">👤</button>
- <div class="brand"><span class="mark">?</span>Vai de quê?</div>
- <button type="button" class="fab" id="locB" aria-label="Ir para minha localização">◎</button>
+ <button type="button" class="fab" id="meB" aria-label="Minha conta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+ <div class="brand"><span class="mark"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>Vai de quê?</div>
+ <button type="button" class="fab" id="locB" aria-label="Ir para minha localização"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
-<div id="mapw" hidden><button type="button" class="chip" id="mo" aria-pressed="false">🔵 Origem</button><button type="button" class="chip" id="md" aria-pressed="true">🔴 Destino</button></div>
+<div id="mapw" hidden><button type="button" class="chip" id="mo" aria-pressed="false"><i class="dot o"></i>Origem</button><button type="button" class="chip" id="md" aria-pressed="true"><i class="dot d"></i>Destino</button></div>
 <main>
 <div class="grab"></div>
 <section id="tabRide">
@@ -217,12 +225,12 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 <form id="f">
  <div class="sbar"><button type="button" class="back" id="back" aria-label="Voltar">←</button><b>Escolha o trajeto</b><button class="go" id="go2" style="flex:none;margin-left:auto;min-height:40px;padding:0 16px;font-size:15px">Ver preços</button></div>
  <div class="srch">
-  <label class="fld"><i></i><input id="o" placeholder="De onde? (sua localização)" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização">📍 Aqui</button></label>
+  <label class="fld"><i></i><input id="o" placeholder="De onde? (sua localização)" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Aqui</button></label>
   <div class="sug" id="sug-o"></div>
   <label class="fld"><i class="d"></i><input id="d" placeholder="Para onde vamos?" autocomplete="off" required></label>
   <div class="sug" id="sug-d"></div>
  </div>
- <div class="row acts"><button type="button" class="sw sq" id="sw" aria-label="Inverter origem e destino">⇅</button><button class="go" id="go">Ver preços</button></div>
+ <div class="row acts"><button type="button" class="sw sq" id="sw" aria-label="Inverter origem e destino"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg></button><button class="go" id="go">Ver preços</button></div>
  <p class="hint">Digite o endereço ou toque no mapa para marcar o destino.</p>
  <div id="rec"></div>
  <details class="man" id="man"><summary>Ajustar distância e tempo manualmente</summary>
@@ -237,7 +245,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <p class="maph" style="margin-top:-8px">Use o mesmo trajeto da aba Corrida. Mostramos quem sai e chega perto de você.</p>
  <div id="cU" class="maph">Carregando…</div>
  <div id="cRoute" class="via"></div>
- <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button type="button" id="cOf"><span>🚗</span>Oferecer</button><button type="button" id="cPe"><span>🙋</span>Pedir</button><button type="button" id="cProc"><span>🔄</span>Atualizar</button></div>
+ <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button type="button" id="cOf"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Oferecer</button><button type="button" id="cPe"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span>Pedir</button><button type="button" id="cProc"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>Atualizar</button></div>
  <div class="mrow">Distância máxima da origem e do destino: <select id="cRad"><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option><option value="10">10 km</option></select></div>
  <div class="mrow">Dia: <select id="cDay"></select></div>
  <form class="cf" id="cForm" hidden>
@@ -246,7 +254,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <label id="cSeatsL">Vagas <input type="number" id="cSeats" min="1" max="6" value="3"></label>
   <label>Seu WhatsApp (só aparece para quem você aceitar) <input type="tel" id="cPhone" placeholder="(34) 99999-9999" required></label>
   <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
-  <label class="chk"><input type="checkbox" id="cRep"> 🔁 Quero repetir esta carona em outros dias da semana (ex.: ida para a faculdade)</label>
+  <label class="chk"><input type="checkbox" id="cRep"> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Quero repetir esta carona em outros dias da semana (ex.: ida para a faculdade)</label>
   <div id="cRepBox" hidden><small class="maph" style="display:block;margin-bottom:6px">Marque os dias. Vale o mesmo horário e trajeto.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
   <div class="row"><button class="go">Publicar</button><button type="button" class="sw" id="cFX">Cancelar</button></div>
  </form>
@@ -257,21 +265,21 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 31<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 32<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
- <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
- <button type="button" role="tab" data-tab="car" aria-selected="false"><span>🤝</span>Carona</button>
- <button type="button" role="tab" data-tab="acct" aria-selected="false"><span>👤</span>Conta</button>
+ <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Corrida</button>
+ <button type="button" role="tab" data-tab="car" aria-selected="false"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Carona</button>
+ <button type="button" role="tab" data-tab="acct" aria-selected="false"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Conta</button>
 </nav>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
- <div class="wh"><div class="mark">?</div><h1 id="wT">Vai de quê?</h1><p>Compare Uber, 99, inDrive, moto, ônibus e carona, e vá do jeito que sair melhor.</p></div>
+ <div class="wh"><div class="mark"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></div><h1 id="wT">Vai de quê?</h1><p>Compare Uber, 99, inDrive, moto, ônibus e carona, e vá do jeito que sair melhor.</p></div>
  <div class="wb">
   <div id="w1">
    <ul>
-    <li><span>💰</span><div><b>Todos os preços numa tela</b><small>Carro, moto, táxi, ônibus e apps da cidade.</small></div></li>
-    <li><span>🤝</span><div><b>Carona com quem vai pro mesmo lado</b><small>Ofereça ou peça, com contato só depois do aceite.</small></div></li>
-    <li><span>📈</span><div><b>Preço que aprende</b><small>Cada valor real informado deixa a estimativa mais certa para todos.</small></div></li>
+    <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><div><b>Todos os preços numa tela</b><small>Carro, moto, táxi, ônibus e apps da cidade.</small></div></li>
+    <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><b>Carona com quem vai pro mesmo lado</b><small>Ofereça ou peça, com contato só depois do aceite.</small></div></li>
+    <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg></span><div><b>Preço que aprende</b><small>Cada valor real informado deixa a estimativa mais certa para todos.</small></div></li>
    </ul>
    <div id="gBtn" style="display:flex;justify-content:center;min-height:44px"></div>
    <button type="button" class="btn gbtn" id="wG" disabled><b>G</b> Criar conta / entrar com Google</button>
@@ -302,6 +310,9 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 <div class="chat" id="chat" role="dialog" aria-modal="true" aria-label="Conversa da carona"><header><button type="button" class="sw" id="chX" aria-label="Voltar">←</button><b id="chN">Conversa</b><button type="button" class="sw" id="chB">Bloquear</button><button type="button" class="sw" id="chR">Denunciar</button></header><p class="tip" id="chT">🔒 Só vocês dois veem esta conversa. Combine local e horário em lugar público; não envie documentos nem senhas.</p><div class="msgs" id="chM"></div><form id="chF"><input id="chI" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem"><button class="go" style="flex:none">Enviar</button></form></div>
 <div class="toast" id="t"></div>
 <script>
+// Ícones de linha (estilo Lucide)
+const IC={"car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","locate":"<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>","pin":"<path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","swap":"<path d=\"m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16\"/>","hand":"<path d=\"M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","refresh":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","chat":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","list":"<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","bell":"<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","walk":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4M4 13h4\"/>","bike":"<circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","bus":"<path d=\"M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","moto":"<circle cx=\"5\" cy=\"17\" r=\"3\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><path d=\"M8 17h6l3-6h-4l-2-3H8M15 8h3\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","trend":"<path d=\"M22 7 13.5 15.5 8.5 10.5 2 17\"/><path d=\"M16 7h6v6\"/>","route":"<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>"};
+const svg=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||'')+'</svg>';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -397,11 +408,11 @@ function others(){
  const od=(o?encodeURIComponent(o.lat+','+o.lng):encodeURIComponent(R.oTxt))+'&destination='+(d?encodeURIComponent(d.lat+','+d.lng):encodeURIComponent(R.dTxt));
  const gm=m=>'https://www.google.com/maps/dir/?api=1&travelmode='+m+'&origin='+od;
  const inUba=!o||hav(o,UBA)<35;
- if(R.km<=3)out.push({ic:'🚶',bg:'#e9ecef',ink:'#111',nm:'A pé',sub:'cerca de '+Math.round(R.km*13)+' min',price:'Grátis',href:gm('walking'),cheap:1});
- if(R.km<=8)out.push({ic:'🚲',bg:'#e9ecef',ink:'#111',nm:'Bicicleta',sub:'cerca de '+Math.round(R.km*4.5+2)+' min',price:'Grátis',href:gm('bicycling')});
- out.push({ic:'🚌',bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?'R$ 6,00':'Ver',small:inUba?'R$ 7,00 em dinheiro':'',href:gm('transit')});
+ if(R.km<=3)out.push({ic:svg('walk'),bg:'#e9ecef',ink:'#111',nm:'A pé',sub:'cerca de '+Math.round(R.km*13)+' min',price:'Grátis',href:gm('walking'),cheap:1});
+ if(R.km<=8)out.push({ic:svg('bike'),bg:'#e9ecef',ink:'#111',nm:'Bicicleta',sub:'cerca de '+Math.round(R.km*4.5+2)+' min',price:'Grátis',href:gm('bicycling')});
+ out.push({ic:svg('bus'),bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?'R$ 6,00':'Ver',small:inUba?'R$ 7,00 em dinheiro':'',href:gm('transit')});
  for(const a of LOCAL){const q=price(Object.assign({app:'local',nm:a.nm,tp:'carro'},LOC_T,a.t||{}),R.km,R.mn);out.push({car:1,mid:q.mid,lo:a.lo,ic:a.ic,bg:a.bg,ink:a.ink,nm:a.nm,sub:a.sub,price:brl(q.mid),small:'aprox. '+brl(q.lo)+' a '+brl(q.hi),href:appLink(a),cp:a.nm,same:android,raw:q.raw,est:q.mid,n:q.n})}
- out.push({ic:'🤝',bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
+ out.push({ic:svg('users'),bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
 function render(){
@@ -410,16 +421,16 @@ function render(){
  const cheapest=all[0]&&all[0].i;
  const gm='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(R.o&&R.o.endereco||R.oTxt)+'&destination='+encodeURIComponent(R.d&&R.d.endereco||R.dTxt);
  const row=r=>{const a=APPS[r.o.app];return`<a class="tk${r.i===cheapest?' best':''}" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}" data-raw="${r.p.raw.toFixed(2)}" data-est="${r.p.mid.toFixed(2)}">
-  <span class="lg${a.lo?' im':''}" style="background:${a.c};color:${a.ink||'#fff'}" data-l="${esc(a.l)}">${a.lo?'<img src="'+a.lo+'" alt="" loading="lazy" referrerpolicy="no-referrer">':a.l}<em>${r.o.tp==='moto'?'🏍️':'🚗'}</em></span>
+  <span class="lg${a.lo?' im':''}" style="background:${a.c};color:${a.ink||'#fff'}" data-l="${esc(a.l)}">${a.lo?'<img src="'+a.lo+'" alt="" loading="lazy" referrerpolicy="no-referrer">':a.l}<em>${svg(r.o.tp==='moto'?'moto':'car')}</em></span>
   <span><h3>${esc(r.o.nm)}${rateTag(rateOf(r.o.app,r.o.nm))}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">✓ Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
   <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`};
- const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''}${x.est?' data-raw="'+x.raw.toFixed(2)+'" data-est="'+x.est.toFixed(2)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg${x.lo?' im':''}" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px" data-l="${esc(x.ic)}">${x.lo?'<img src="'+x.lo+'" alt="" loading="lazy" referrerpolicy="no-referrer">':x.ic}${x.car?'<em>🚗</em>':''}</span><span><h3>${esc(x.nm)}${x.est?rateTag(rateOf('local',x.nm)):''}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}${x.est?(x.n?'<span class="lrn">✓ Ajustado com '+x.n+' preço'+(x.n>1?'s':'')+' real'+(x.n>1?'is':'')+'</span>':'<span class="tag">Preço aproximado</span>'):''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
+ const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''}${x.est?' data-raw="'+x.raw.toFixed(2)+'" data-est="'+x.est.toFixed(2)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg${x.lo?' im':''}" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px" data-l="${x.lo?esc(x.ic):''}">${x.lo?'<img src="'+x.lo+'" alt="" loading="lazy" referrerpolicy="no-referrer">':x.ic}${x.car?'<em>'+svg('car')+'</em>':''}</span><span><h3>${esc(x.nm)}${x.est?rateTag(rateOf('local',x.nm)):''}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}${x.est?(x.n?'<span class="lrn">✓ Ajustado com '+x.n+' preço'+(x.n>1?'s':'')+' real'+(x.n>1?'is':'')+'</span>':'<span class="tag">Preço aproximado</span>'):''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
  const OT=others(),ot=OT.filter(x=>!x.car),moto=all.filter(r=>r.o.tp==='moto');
  const carH=[...all.filter(r=>r.o.tp==='carro').map(r=>({m:r.p.mid,h:row(r)})),...OT.filter(x=>x.car).map(x=>({m:x.mid,h:oth(x)}))].sort((a,b)=>a.m-b.m).map(x=>x.h).join('');
  const show=k=>filt==='todos'||filt===k;
  out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
  <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>
- <div class="chips">${[['todos','Todos'],['carro','🚗 Carro'],['moto','🏍️ Moto'],['outros','🚌 Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
+ <div class="chips">${[['todos','Todos'],['carro',svg('car')+' Carro'],['moto',svg('moto')+' Moto'],['outros',svg('bus')+' Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
  ${show('carro')?'<div class="grp">Carro</div><div class="list">'+carH+'</div>':''}
  ${show('moto')?'<div class="grp">Moto</div><div class="list">'+moto.map(row).join('')+'</div>':''}
  ${show('outros')?'<div class="grp">Outras formas de ir</div><div class="list">'+ot.map(oth).join('')+'</div>':''}`+testeIndrive();
@@ -467,8 +478,8 @@ let HERE=null;const HERE_TXT='Minha localização';
 $('#loc').onclick=()=>{
  if(!navigator.geolocation){showErr('Este navegador não informa a localização. Digite o endereço de origem.');return}
  $('#loc').textContent='…';
- navigator.geolocation.getCurrentPosition(p=>{HERE={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};$('#o').value=HERE_TXT;$('#loc').textContent='📍 Aqui';showErr('');ensureMap(HERE,16).then(ok=>{if(ok){meDot(HERE);if(!MK.o)MAP.setView([HERE.lat,HERE.lng],16)}})},
- ()=>{$('#loc').textContent='📍 Aqui';showErr('Não consegui sua localização. Libere a permissão de localização para esta página ou digite o endereço de origem.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+ navigator.geolocation.getCurrentPosition(p=>{HERE={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};$('#o').value=HERE_TXT;$('#loc').innerHTML=svg('locate')+' Aqui';showErr('');ensureMap(HERE,16).then(ok=>{if(ok){meDot(HERE);if(!MK.o)MAP.setView([HERE.lat,HERE.lng],16)}})},
+ ()=>{$('#loc').innerHTML=svg('locate')+' Aqui';showErr('Não consegui sua localização. Libere a permissão de localização para esta página ou digite o endereço de origem.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 };
 $('#o').addEventListener('input',()=>{if($('#o').value!==HERE_TXT)HERE=null});
 $('#sw').onclick=()=>{const a=$('#o').value;$('#o').value=$('#d').value;$('#d').value=a};
@@ -570,8 +581,8 @@ function addRecent(x){if(!x||!x.lat||!x.txt||x.txt===HERE_TXT)return;const L=rec
 const nearPt=()=>HERE||PIN.o||(R&&R.o&&R.o.lat?R.o:null)||(MAP?(c=>({lat:c.lat,lng:c.lng}))(MAP.getCenter()):UBA);
 const kmTxt=x=>{const n=nearPt();const k=hav(n,x);return k<100?k.toFixed(1).replace('.',',')+' km':''};
 const itemHTML=(x,i,ic)=>'<button type="button" data-i="'+i+'"><span>'+ic+'</span><span>'+esc(x.txt)+'</span><small>'+kmTxt(x)+'</small></button>';
-function showRecent(k){const box=$('#sug-'+k),L=recents();box._list=L;box.innerHTML=L.length?L.map((x,i)=>itemHTML(x,i,'🕘')).join(''):''}
-function recHome(){const L=recents();$('#rec').innerHTML=L.length&&!R?'<p class="rt">Recentes</p>'+L.slice(0,3).map((x,i)=>itemHTML(x,i,'🕘')).join(''):''}
+function showRecent(k){const box=$('#sug-'+k),L=recents();box._list=L;box.innerHTML=L.length?L.map((x,i)=>itemHTML(x,i,svg('clock'))).join(''):''}
+function recHome(){const L=recents();$('#rec').innerHTML=L.length&&!R?'<p class="rt">Recentes</p>'+L.slice(0,3).map((x,i)=>itemHTML(x,i,svg('clock'))).join(''):''}
 $('#rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=recents()[+b.dataset.i];if(!x)return;PIN.d={lat:x.lat,lng:x.lng,txt:x.txt};$('#d').value=x.txt;if(!$('#o').value.trim()&&HERE)$('#o').value=HERE_TXT;if($('#o').value.trim())$('#f').requestSubmit();else $('#o').focus()});
 async function photonList(q,near,bbox){
  const r=await jget('https://photon.komoot.io/api/?limit=8&lang=default&q='+encodeURIComponent(q)+'&lat='+near.lat+'&lon='+near.lng+'&zoom=12&location_bias_scale=0.1'+(bbox||BR),6000);
@@ -592,7 +603,7 @@ async function suggest(k){
  const seen=new Set();list=list.filter(x=>!seen.has(x.txt)&&seen.add(x.txt));
  list.sort((a,b)=>hav(near,a)-hav(near,b));
  box._list=list.slice(0,7);
- box.innerHTML=box._list.length?box._list.map((x,i)=>itemHTML(x,i,'📍')).join(''):'<div class="ld">Nada encontrado. Tente com o bairro ou toque no mapa.</div>';
+ box.innerHTML=box._list.length?box._list.map((x,i)=>itemHTML(x,i,svg('pin'))).join(''):'<div class="ld">Nada encontrado. Tente com o bairro ou toque no mapa.</div>';
 }
 const srchOn=()=>document.body.classList.add('srchm');
 const srchOff=()=>{document.body.classList.remove('srchm');$('#sug-o').innerHTML='';$('#sug-d').innerHTML='';try{document.activeElement.blur()}catch(_){}};
@@ -750,9 +761,9 @@ $('#cForm').addEventListener('submit',async e=>{
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
 });
 function rideCard(x,extra){
- const k=x.kind==='oferta'?'🚗 Oferece carona':'🙋 Pede carona';
- return '<div class="rc '+(x.kind==='oferta'?'k-of':'k-pe')+'" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><span class="kb '+(x.kind==='oferta'?'of">🚗 OFERECE CARONA':'pe">🙋 PEDE CARONA')+'</span><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
-  +(x.rot?'<span class="rot">🔁 Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
+ const k=x.kind==='oferta'?'Oferece carona':'Pede carona';
+ return '<div class="rc '+(x.kind==='oferta'?'k-of':'k-pe')+'" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><span class="kb '+(x.kind==='oferta'?'of">'+svg('car')+' OFERECE CARONA':'pe">'+svg('hand')+' PEDE CARONA')+'</span><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
+  +(x.rot?'<span class="rot">'+svg('repeat')+' Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
   +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+'</div>';
 }
 async function searchRides(){
@@ -774,7 +785,7 @@ async function mineCard(x){
  const F=window.FB;let ints=[];try{ints=(await F.interests(x.id)).filter(i=>i.uid!==x.uid)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
  const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
- return rideCard(x,'<span class="own">👤 Sua carona</span>'+(x._pend?'<span class="tag p">🔔 '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
+ return rideCard(x,'<span class="own">'+svg('user')+' Sua carona</span>'+(x._pend?'<span class="tag p">'+svg('bell')+' '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
 }
 // Tela de carona sempre atualizada: combinados, minhas caronas e o que tem na cidade
 let CARB=0,CARLAST=-1;
@@ -790,20 +801,20 @@ async function carHome(quiet){
   const PL=Object.values(P).sort((a,b)=>b.lastTs-a.lastTs),RL=K.filter(c=>!c.pal&&c.live).sort((a,b)=>b.lastTs-a.lastTs);
   const cvB=(c,pal)=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário';return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b>'+(pal?'<span class="pl">caroneiro</span>':'')+'<small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(unr(c)?'<b class="nw">nova</b>':'')+'</button>'};
   const n1=PL.filter(unr).length,n2=RL.filter(unr).length;alert+=n1+n2;
-  if(RL.length)parts.push('<div class="sec talk"><h2 class="ch">💬 Conversas das caronas'+(n2?' <span class="tag p">'+n2+' nova(s)</span>':'')+'</h2><p class="maph">Valem só enquanto a carona existe. Se a pessoa for aceita, vira caroneiro e a conversa continua.</p>'+RL.slice(0,8).map(c=>cvB(c,false)).join('')+'</div>');
-  if(PL.length)parts.push('<div class="sec pals"><h2 class="ch">👥 Meus caroneiros'+(n1?' <span class="tag p">'+n1+' nova(s)</span>':'')+'</h2><p class="maph">Pessoas com quem você já combinou carona. Podem conversar a qualquer hora.</p>'+PL.slice(0,12).map(c=>cvB(c,true)).join('')+'</div>')}
+  if(RL.length)parts.push('<div class="sec talk"><h2 class="ch">'+svg('chat')+'Conversas das caronas'+(n2?' <span class="tag p">'+n2+' nova(s)</span>':'')+'</h2><p class="maph">Valem só enquanto a carona existe. Se a pessoa for aceita, vira caroneiro e a conversa continua.</p>'+RL.slice(0,8).map(c=>cvB(c,false)).join('')+'</div>');
+  if(PL.length)parts.push('<div class="sec pals"><h2 class="ch">'+svg('users')+'Meus caroneiros'+(n1?' <span class="tag p">'+n1+' nova(s)</span>':'')+'</h2><p class="maph">Pessoas com quem você já combinou carona. Podem conversar a qualquer hora.</p>'+PL.slice(0,12).map(c=>cvB(c,true)).join('')+'</div>')}
  const day=+$('#cDay').value||0;
  let acc=[];try{acc=(await F.myAccepted()).map(x=>normRide(x)).filter(x=>x.uid!==me&&x.when>now-10*60e3)}catch(e){}
  alert+=acc.length;
- if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">✅ Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
+ if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">'+svg('check')+'Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
  if(F.isGoogle()){let L=[];try{L=(await F.myRides()).map(x=>normRide(x)).filter(x=>x.when>now-10*60e3).sort((a,b)=>a.when-b.when)}catch(e){}
-  if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<div class="sec mine"><h2 class="ch">📋 Minhas caronas</h2><p class="maph">Publicadas por você. Só você vê os pedidos e os botões daqui.</p>'+h.join('')+'</div>')}}
+  if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<div class="sec mine"><h2 class="ch">'+svg('list')+'Minhas caronas</h2><p class="maph">Publicadas por você. Só você vê os pedidos e os botões daqui.</p>'+h.join('')+'</div>')}}
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
  let C=[];try{C=(await F.listRides(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.status==='aberta'&&x.when>now-10*60e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
  const rad=+$('#cRad').value;
  C.forEach(x=>{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=x.dD!=null&&x.dO<=rad&&x.dD<=rad});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
- parts.push('<div class="sec city"><h2 class="ch">📍 '+(day?'Caronas para '+$('#cDay').selectedOptions[0].textContent.toLowerCase():'Na sua cidade agora')+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
+ parts.push('<div class="sec city"><h2 class="ch">'+svg('pin')+(day?'Caronas para '+$('#cDay').selectedOptions[0].textContent.toLowerCase():'Na sua cidade agora')+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
  if(!document.querySelector('#cList .cf'))$('#cList').innerHTML=parts.join('');
  const tb=document.querySelector('.tabs [data-tab=car]');tb.querySelector('.bd')?.remove();if(alert)tb.insertAdjacentHTML('beforeend','<b class="bd">'+alert+'</b>');
  if(CARLAST>=0&&alert>CARLAST)toast('🔔 Novidade na carona! Veja a aba Carona.');CARLAST=alert;
@@ -886,10 +897,10 @@ function forgetLocal(){store.set('vdq-prof',null);store.set('vdq-phone',null);tr
 function acctUI(){
  const F=window.FB,u=F&&F.user(),g=F&&F.isGoogle(),p=prof();
  const photo=g&&u.photoURL&&/^https:/.test(u.photoURL)?u.photoURL:'';
- $('#meB').innerHTML=photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤';
+ $('#meB').innerHTML=photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':svg('user');
  const n=(store.get(OBS_KEY)||[]).length;
  if(!g){$('#aBox').innerHTML='<p class="maph" style="margin-top:-6px">Crie sua conta para usar a carona e ajudar a melhorar os preços de todo mundo.</p><button type="button" class="btn gbtn" id="aLogin"><b>G</b> Criar conta / entrar com Google</button><div class="stat"><div><b>'+n+'</b><small>preços reais informados</small></div><div><b>0</b><small>caronas</small></div></div>';return}
- $('#aBox').innerHTML='<div class="prof"><div class="av">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤')+'</div><div><b style="font-size:19px">'+esc(u.displayName||p.name||'Você')+'</b><br><small class="maph">'+(p.v===2?'<span class="vbadge">✓ Cadastro completo</span> ':'')+(u.emailVerified?'<span class="vbadge">✓ E-mail</span>':'')+'</small></div></div>'
+ $('#aBox').innerHTML='<div class="prof"><div class="av">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':svg('user'))+'</div><div><b style="font-size:19px">'+esc(u.displayName||p.name||'Você')+'</b><br><small class="maph">'+(p.v===2?'<span class="vbadge">✓ Cadastro completo</span> ':'')+(u.emailVerified?'<span class="vbadge">✓ E-mail</span>':'')+'</small></div></div>'
   +'<form class="pf" id="aF"><p class="maph">Nome completo: <b>'+esc(p.name||'—')+'</b><br>Na carona aparece: <b>'+esc(u.displayName||'—')+'</b></p><label>WhatsApp com DDD <input id="aPhone" type="tel" value="'+esc(store.get('vdq-phone')||p.phone||'')+'" placeholder="(34) 99999-9999"></label><button class="go">Salvar</button></form>'
   +'<div class="stat"><div><b>'+n+'</b><small>preços reais informados</small></div><div><b id="aRides">…</b><small>caronas publicadas</small></div></div>'
   +'<button type="button" class="sw" id="aOut" style="width:100%">Sair da conta</button>';
