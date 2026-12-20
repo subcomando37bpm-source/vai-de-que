@@ -145,6 +145,14 @@ body.srchm .sbar{display:flex}}
 .rt{display:inline-block;font-size:12px;color:#8a6d00;background:#fff4cc;border-radius:8px;padding:1px 7px;margin-left:4px;font-weight:600}
 .rot{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:8px;padding:2px 8px;width:max-content}
 .sec{border-radius:18px;padding:2px 10px 10px;margin-top:14px}
+/* Cada aba com fundo próprio: Corrida (branco, roxo), Carona (verde-claro), Conta (cinza) */
+main{border-top:6px solid var(--acc);transition:background .25s}
+body[data-tab=car] main{background:#e7f6ee;border-top-color:#0a8f55}
+body[data-tab=car] #car>h1{color:#067a47}
+body[data-tab=car] #car>h1::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:#0a8f55;margin-right:8px;vertical-align:.12em}
+body[data-tab=car] .sec.city{background:#fff}
+body[data-tab=car] .tabs button[aria-selected=true]{color:#0a8f55}
+body[data-tab=acct] main{background:#f2f3f5;border-top-color:#6a7180}
 .sec>.ch{margin:12px 2px 4px}
 .sec.mine{background:var(--acc2)}.sec.mine>.rc{background:#fff;border-color:#c9b5f5;border-left:5px solid var(--acc)}
 .sec.acc{background:var(--ok2)}.sec.acc>.rc{background:#fff;border-left:5px solid var(--ok)}
@@ -210,7 +218,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="tabRide">
 <div id="map" aria-label="Mapa"></div>
 <div class="top">
  <button type="button" class="fab" id="meB" aria-label="Minha conta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
@@ -256,7 +264,8 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
   <label class="chk"><input type="checkbox" id="cRep"> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Quero repetir esta carona em outros dias da semana (ex.: ida para a faculdade)</label>
   <div id="cRepBox" hidden><small class="maph" style="display:block;margin-bottom:6px">Marque os dias. Vale o mesmo horário e trajeto.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
-  <div class="row"><button class="go">Publicar</button><button type="button" class="sw" id="cFX">Cancelar</button></div>
+  <label class="chk" id="cNewRL" hidden><input type="checkbox" id="cNewR"> Trocar o trajeto pelo que está agora na aba Corrida</label>
+  <div class="row"><button class="go" id="cGo">Publicar</button><button type="button" class="sw" id="cFX">Cancelar</button></div>
  </form>
  <div id="cList"></div>
  <details class="man"><summary>Dicas de segurança</summary><ul style="margin:6px 0;padding-left:18px"><li>Combine o encontro em lugar público e movimentado.</li><li>Confira o nome e a foto antes de entrar no carro.</li><li>Compartilhe a viagem com alguém de confiança.</li><li>Na dúvida, não vá. Use Denunciar ou Bloquear se algo parecer errado.</li></ul>O endereço exato não aparece para ninguém: mostramos só o bairro e um ponto aproximado (cerca de 500 m).</details>
@@ -265,7 +274,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 32<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 33<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Corrida</button>
@@ -740,8 +749,21 @@ $('#cU').addEventListener('click',async e=>{
  if(e.target.closest('#cLogin'))doLogin();
  if(e.target.id==='cOut'){e.preventDefault();await window.FB.logout()}
 });
+let EDIT=null;const MINE={};
+const isoLocal=ms=>{const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+// Editar uma carona já publicada (só o dono)
+async function openEdit(x){
+ if(!needGoogle())return;
+ EDIT=x.id;CKIND=x.kind;$('#cFT').textContent='Editar carona: '+(x.o&&x.o.bairro||'?')+' → '+(x.d&&x.d.bairro||'?');
+ $('#cSeatsL').hidden=x.kind!=='oferta';$('#cSeats').value=x.seats||1;$('#cWhen').value=isoLocal(x.when);$('#cNote').value=x.note||'';
+ const ds=x.days||[];for(const c of document.querySelectorAll('#cDays input'))c.checked=ds.includes(+c.value);$('#cRep').checked=ds.length>0;$('#cRepBox').hidden=!ds.length;
+ $('#cNewR').checked=false;$('#cNewRL').hidden=!(R&&R.o&&R.o.lat&&R.d&&R.d.lat);$('#cGo').textContent='Salvar alterações';
+ $('#cPhone').value=store.get('vdq-phone')||'';window.FB.contact(x.id).then(p=>{if(p&&EDIT===x.id)$('#cPhone').value=p}).catch(()=>{});
+ $('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
 function openForm(kind){
  if(!needRoute()||!needGoogle())return;
+ EDIT=null;$('#cNewRL').hidden=true;$('#cGo').textContent='Publicar';$('#cNote').value='';
  CKIND=kind;$('#cFT').textContent=(kind==='oferta'?'Oferecer carona: ':'Pedir carona: ')+bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt);
  $('#cSeatsL').hidden=kind!=='oferta';
  const d=new Date(Date.now()+30*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#cWhen').value=d.toISOString().slice(0,16);
@@ -749,13 +771,16 @@ function openForm(kind){
 }
 $('#cOf').onclick=()=>openForm('oferta');$('#cPe').onclick=()=>openForm('pedido');
 $('#cRep').onchange=()=>{$('#cRepBox').hidden=!$('#cRep').checked;if($('#cRep').checked){const d=new Date($('#cWhen').value);if(!isNaN(d)){const c=document.querySelector('#cDays input[value="'+d.getDay()+'"]');if(c)c.checked=true}}else for(const c of document.querySelectorAll('#cDays input'))c.checked=false};
-$('#cFX').onclick=()=>{$('#cForm').hidden=true};
+$('#cFX').onclick=()=>{$('#cForm').hidden=true;EDIT=null;carHome(true)};
 $('#cForm').addEventListener('submit',async e=>{
- e.preventDefault();if(!needRoute()||!needGoogle())return;
+ e.preventDefault();if(!needGoogle())return;if((!EDIT||$('#cNewR').checked)&&!needRoute())return;
  const phone=$('#cPhone').value.trim();if(phone.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
  store.set('vdq-phone',phone);
  const b=e.submitter||$('#cForm .go');b.disabled=true;
  try{
+  if(EDIT){const days=$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[];const u={when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),days};
+   if($('#cNewR').checked){u.o={lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)};u.d={lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)}}
+   await window.FB.updateRide(EDIT,u,phone);EDIT=null;$('#cForm').hidden=true;toast('Carona atualizada!');showMine();return}
   await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
   $('#cForm').hidden=true;toast($('#cRep').checked&&document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
@@ -782,10 +807,11 @@ async function searchRides(){
 }
 $('#cProc').onclick=()=>carHome();
 async function mineCard(x){
+ MINE[x.id]=x;
  const F=window.FB;let ints=[];try{ints=(await F.interests(x.id)).filter(i=>i.uid!==x.uid)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
  const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
- return rideCard(x,'<span class="own">'+svg('user')+' Sua carona</span>'+(x._pend?'<span class="tag p">'+svg('bell')+' '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
+ return rideCard(x,'<span class="own">'+svg('user')+' Sua carona</span>'+(x._pend?'<span class="tag p">'+svg('bell')+' '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row"><button type="button" class="go" style="flex:none" data-act="edit">Editar</button>'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
 }
 // Tela de carona sempre atualizada: combinados, minhas caronas e o que tem na cidade
 let CARB=0,CARLAST=-1;
@@ -844,6 +870,7 @@ $('#cList').addEventListener('click',async e=>{
    const cid=await F.startChat(id,owner,other,b.dataset.u?{[owner]:F.user().displayName||'Usuário',[other]:oName}:{[owner]:oName,[me]:F.user().displayName||'Usuário'});openChat(cid,oName);return}
   if(act==='contact'){const ph=await F.contact(id);if(ph){b.outerHTML='<a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(ph,'Oi! Vi sua carona no Vai de quê'))+'">Falar no WhatsApp</a>'}else toast('Contato indisponível.')}
   if(act==='acc'){if(!needGoogle())return;await F.accept(id,b.dataset.u);try{await F.startChat(id,F.user().uid,b.dataset.u,{[F.user().uid]:F.user().displayName||'Usuário',[b.dataset.u]:b.dataset.n||'Usuário'},true)}catch(e){}toast('Aceito! Vocês agora são caroneiros: podem conversar a qualquer hora e veem o WhatsApp um do outro.');showMine()}
+  if(act==='edit'&&owner===meU&&MINE[id]){openEdit(MINE[id]);return}
   if(act==='close'){await F.close(id);showMine()}
   if(act==='del'){await F.remove(id);showMine()}
   if(act==='blk'){const bl=blocked();bl.push(owner);store.set('vdq-block',bl);card.remove();toast('Pessoa bloqueada. As caronas dela não aparecem mais para você.')}
@@ -877,6 +904,7 @@ $('#chB').onclick=async()=>{if(!CHAT)return;const F=window.FB,me=F.user().uid,un
 $('#chR').onclick=async()=>{if(!CHAT||!CHAT.info)return;const r=prompt('O que aconteceu? (vai para a equipe do Vai de quê)');if(!r)return;const F=window.FB,o=CHAT.info.users.find(u=>u!==F.user().uid);try{await F.report(o,CHAT.info.ride,('[conversa] '+r).slice(0,480));toast('Denúncia enviada. Obrigado.')}catch(err){toast('Erro: '+(err.code||err.message))}};
 // ===== Abas =====
 function showTab(id){
+ document.body.dataset.tab=id;
  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===id);
  for(const k of ['tabRide','car','acct'])$('#'+k).hidden=k!==id;
  if(id==='car')$('#cRoute').textContent=R&&R.o&&R.o.lat?'Trajeto: '+(bairroOf(R.o.endereco||R.oTxt)||R.oTxt)+' → '+(bairroOf(R.d.endereco||R.dTxt)||R.dTxt):'Primeiro escolha origem e destino na aba Corrida.';
@@ -1028,6 +1056,7 @@ try{
   async accept(id,uid){await S.updateDoc(ride(id),{acc:S.arrayUnion(uid)})},
   async contact(id){const s=await S.getDoc(S.doc(db,'rides',id,'private','contact'));return s.exists()?s.data().phone:null},
   async close(id){await S.updateDoc(ride(id),{status:'fechada'})},
+  async updateRide(id,u,phone){const d=Object.assign({},u,{when:S.Timestamp.fromMillis(u.when)});if(u.o)d.cell=cellOf(u.o.lat,u.o.lng);await S.updateDoc(ride(id),d);if(phone)await S.setDoc(S.doc(db,'rides',id,'private','contact'),{phone})},
   async remove(id){await S.deleteDoc(ride(id))},
   async loadProfile(){const s=await S.getDoc(S.doc(db,'users',user.uid,'private','profile'));return s.exists()?s.data():null},
   async saveProfile(p){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vdq-cpf:'+p.cpf));const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
