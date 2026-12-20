@@ -85,7 +85,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
   <div class="err" id="err" hidden></div>
 </form>
 <div id="out"></div>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida.</p>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. <small>Versão 5</small></p>
 </main>
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="box">
   <h2 id="shT"></h2><p id="shP" style="margin:0;color:var(--mut)"></p>
@@ -143,7 +143,12 @@ function link99(o){
  return android?'intent://call?'+q+'#Intent;scheme=taxis99;package=com.taxis99;end':'taxis99://call?'+q;
 }
 // Toque abre o app direto. Sem fallback para a loja (a loja na web sempre manda baixar).
-function linkIndrive(){return android?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=sinet.startup.inDriver;end':'indriver://'}
+// inDrive: scheme real é indrive:// (não indriver://). open/ride aceita pickup/dropoff como lat,lng
+function linkIndrive(){
+ const ok=R&&R.o&&R.o.lat&&R.d&&R.d.lat;
+ const path=ok?'open/ride?pickup='+R.o.lat+','+R.o.lng+'&dropoff='+R.d.lat+','+R.d.lng:'open';
+ return android?'intent://'+path+'#Intent;scheme=indrive;package=sinet.startup.inDriver;end':'indrive://'+path;
+}
 function link99open(){return android?'intent://#Intent;scheme=taxis99;package=com.taxis99;end':'taxis99://'}
 const linkFor=o=>o.app==='uber'?uberLink():o.app==='99'?(link99(o)||link99open()):linkIndrive();
 function uberWeb(){
