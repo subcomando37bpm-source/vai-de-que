@@ -77,6 +77,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .sug:empty{display:none}
 .sug button{justify-content:flex-start;text-align:left;min-height:44px;background:var(--blue2);color:var(--ink);font-weight:400;font-size:15px;padding:6px 12px}
 .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mut)}
+#car{margin-top:18px}
+#car h2{margin:0 0 4px;font-size:22px}
+#car .sw{width:auto;padding:0 14px}
+.cf{display:grid;gap:8px;margin-top:10px}
+.cf input,.cf textarea,.cf select,#cRad{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.rc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:6px}
+.rc .who{display:flex;gap:10px;align-items:center}
+.rc img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.rc small{color:var(--mut)}
+.rc .row .sw,.rc .row .go{min-height:40px;font-size:15px}
+.wa{background:#25d366;color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -99,7 +110,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
   <div class="err" id="err" hidden></div>
 </form>
 <div id="out"></div>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 8</small></p>
+<section class="box" id="car">
+ <h2>🤝 Carona</h2>
+ <p class="maph" style="margin:0 0 10px">Ofereça ou peça carona no trajeto buscado acima. O app procura pessoas que saem e chegam perto de você.</p>
+ <div id="cU" class="maph" style="margin-bottom:8px">Carregando…</div>
+ <div class="row"><button type="button" class="sw" id="cProc">🔎 Procurar</button><button type="button" class="sw" id="cOf">🚗 Oferecer</button><button type="button" class="sw" id="cPe">🙋 Pedir</button><button type="button" class="sw" id="cMy">📋 Minhas</button></div>
+ <div class="mrow">Distância máxima da origem e do destino: <select id="cRad"><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option><option value="10">10 km</option></select></div>
+ <form class="cf" id="cForm" hidden>
+  <b id="cFT"></b>
+  <label>Quando <input type="datetime-local" id="cWhen" required></label>
+  <label id="cSeatsL">Vagas <input type="number" id="cSeats" min="1" max="6" value="3"></label>
+  <label>Seu WhatsApp (só aparece para quem você aceitar) <input type="tel" id="cPhone" placeholder="(34) 99999-9999" required></label>
+  <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
+  <div class="row"><button class="go">Publicar</button><button type="button" class="sw" id="cFX">Cancelar</button></div>
+ </form>
+ <div id="cList"></div>
+ <details class="man"><summary>Dicas de segurança</summary><ul style="margin:6px 0;padding-left:18px"><li>Combine o encontro em lugar público e movimentado.</li><li>Confira o nome e a foto antes de entrar no carro.</li><li>Compartilhe a viagem com alguém de confiança.</li><li>Na dúvida, não vá. Use Denunciar ou Bloquear se algo parecer errado.</li></ul>O endereço exato não aparece para ninguém: mostramos só o bairro e um ponto aproximado (cerca de 500 m).</details>
+</section>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 9</small></p>
 </main>
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="box">
   <h2 id="shT"></h2><p id="shP" style="margin:0;color:var(--mut)"></p>
@@ -151,7 +179,8 @@ function rawPrice(o,km,mn){return Math.max(o.min,o.b+o.k*km+o.m*mn)*(peak()&&o.a
 // Ponto de partida: 1 corrida real em Uberaba (20/12/2026): UberX estimado 10,71, real 14,71.
 const SEED=[{nm:'UberX',app:'uber',raw:10.71,real:14.71,ts:Date.parse('2026-12-20T11:00:00Z'),seed:1}];
 const OBS_KEY='vdq-obs';
-const obsAll=()=>(store.get(OBS_KEY)||[]).concat(SEED);
+let SHARED=[];
+const obsAll=()=>(store.get(OBS_KEY)||[]).concat(SHARED,SEED);
 function factor(o){
  const now=Date.now(),obs=obsAll();
  const agg=list=>{let sw=0,sl=0;for(const x of list){const r=x.real/x.raw;if(!(r>0.3&&r<4))continue;const w=Math.pow(.5,(now-x.ts)/(30*864e5));sw+=w;sl+=w*Math.log(r)}return{sw,sl}};
@@ -205,7 +234,7 @@ $('#out').addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
- store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now()});
+ store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});
  if(t.dataset.direct){try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
   const t0=Date.now();setTimeout(()=>{if(!document.hidden&&Date.now()-t0<4000)toast('Destino copiado. Se o '+APPS[app].n+' não abriu, abra pela tela inicial e cole o endereço.')},2000);return}
  e.preventDefault();
@@ -368,13 +397,156 @@ $('#askF').addEventListener('submit',e=>{
  const v=parseFloat(String($('#askV').value).replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
  if(!p||!(v>1&&v<2000)){$('#askV').focus();return}
  const obs=store.get(OBS_KEY)||[];obs.push(Object.assign({},p,{real:v}));store.set(OBS_KEY,obs.slice(-300));
+ try{window.FB&&window.FB.saveObs(Object.assign({},p,{real:v})).catch(()=>{})}catch(_){}
  closeAsk();toast('Obrigado! As próximas estimativas do '+p.nm+' já usam esse preço.');if(R)render();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(maybeAsk,600)});
 window.addEventListener('pageshow',()=>setTimeout(maybeAsk,600));
 // pede a localização ao abrir
 if(!($('#o').value))setTimeout(()=>$('#loc').click(),400);
+// ===== Preços compartilhados entre usuários (Firebase) =====
+async function loadShared(){
+ const F=window.FB;if(!F||!F.user())return;
+ const c=HERE||(R&&R.o&&R.o.lat?R.o:null)||{lat:-19.7472,lng:-47.9381};
+ try{const me=F.user().uid;SHARED=(await F.loadObs(c.lat,c.lng)).filter(x=>x.uid!==me);if(R)render()}catch(e){}
 }
+// ===== Carona =====
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const fmtKm=k=>k.toFixed(1).replace('.',',')+' km';
+const fmtWhen=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const approx=x=>Math.round(x*200)/200;
+const bairroOf=t=>{const p=String(t||'').split(' - ').map(x=>x.trim()).filter(Boolean);return p.length>=3?p[p.length-2]:p.length===2?p[1]:(p[0]||'')};
+const waLink=(ph,txt)=>'https://wa.me/'+(String(ph).replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'))+'?text='+encodeURIComponent(txt||'');
+const blocked=()=>store.get('vdq-block')||[];
+let CKIND='oferta';
+function needRoute(){if(R&&R.o&&R.o.lat&&R.d&&R.d.lat)return true;toast('Primeiro busque o trajeto (origem e destino) lá em cima.');$('#o').focus();return false}
+function needGoogle(){const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return false}if(F.isGoogle())return true;toast('Entre com sua conta Google para usar a carona.');$('#cLogin')&&$('#cLogin').focus();return false}
+function userBar(){
+ const F=window.FB,u=F&&F.user();
+ if(!F){$('#cU').textContent='Carregando…';return}
+ if(F.isGoogle())$('#cU').innerHTML='Conectado como <b>'+esc(u.displayName||'você')+'</b> · <a href="#" id="cOut" style="color:var(--blue)">Sair</a>';
+ else $('#cU').innerHTML='<button type="button" class="go" id="cLogin" style="flex:none;width:100%">Entrar com Google para oferecer ou pedir carona</button>';
+}
+window.addEventListener('fb-auth',()=>{userBar();loadShared()});
+window.addEventListener('fb-ready',()=>{userBar()});
+$('#cU').addEventListener('click',async e=>{
+ if(e.target.id==='cLogin'){try{await window.FB.login()}catch(err){toast('Não consegui entrar: '+(err.code||err.message))}}
+ if(e.target.id==='cOut'){e.preventDefault();await window.FB.logout()}
+});
+function openForm(kind){
+ if(!needRoute()||!needGoogle())return;
+ CKIND=kind;$('#cFT').textContent=(kind==='oferta'?'Oferecer carona: ':'Pedir carona: ')+bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt);
+ $('#cSeatsL').hidden=kind!=='oferta';
+ const d=new Date(Date.now()+30*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#cWhen').value=d.toISOString().slice(0,16);
+ $('#cPhone').value=store.get('vdq-phone')||'';$('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('#cOf').onclick=()=>openForm('oferta');$('#cPe').onclick=()=>openForm('pedido');
+$('#cFX').onclick=()=>{$('#cForm').hidden=true};
+$('#cForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!needRoute()||!needGoogle())return;
+ const phone=$('#cPhone').value.trim();if(phone.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
+ store.set('vdq-phone',phone);
+ const b=e.submitter||$('#cForm .go');b.disabled=true;
+ try{
+  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone});
+  $('#cForm').hidden=true;toast('Publicado! Quem tiver interesse aparece em Minhas.');showMine();
+ }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
+});
+function rideCard(x,extra){
+ const k=x.kind==='oferta'?'🚗 Oferece carona':'🙋 Pede carona';
+ return '<div class="rc" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
+  +'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+fmtWhen(x.when)+(x.dO!=null?' · sai a '+fmtKm(x.dO)+' de você, chega a '+fmtKm(x.dD)+' do seu destino':'')+'</small>'
+  +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+'</div>';
+}
+async function searchRides(){
+ if(!needRoute())return;const F=window.FB;if(!F||!F.user()){toast('Carregando, tente de novo em instantes.');return}
+ $('#cForm').hidden=true;$('#cList').innerHTML='<p class="maph">Procurando…</p>';
+ const rad=+$('#cRad').value,me=F.user().uid,bl=blocked(),now=Date.now();
+ try{
+  let L=(await F.listRides(R.o.lat,R.o.lng)).filter(x=>x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
+  L.forEach(x=>{x.dO=hav(R.o,x.o);x.dD=hav(R.d,x.d)});L=L.filter(x=>x.dO<=rad&&x.dD<=rad).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD));
+  if(!L.length){$('#cList').innerHTML='<p class="empty">Ninguém por perto nesse trajeto ainda. Que tal oferecer ou pedir uma carona? Quem buscar depois vai te encontrar.</p>';return}
+  $('#cList').innerHTML=L.map(x=>{
+   const acc=(x.acc||[]).includes(me);
+   return rideCard(x,acc?'<div class="row"><button type="button" class="sw wa" data-act="contact">Aceito! Ver WhatsApp</button></div>':'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>');
+  }).join('');
+ }catch(err){$('#cList').innerHTML='<p class="err">Erro ao buscar: '+esc(err.code||err.message)+'</p>'}
+}
+$('#cProc').onclick=()=>searchRides();
+async function showMine(){
+ if(!needGoogle())return;const F=window.FB;$('#cForm').hidden=true;$('#cList').innerHTML='<p class="maph">Carregando…</p>';
+ try{
+  const L=(await F.myRides()).sort((a,b)=>b.when-a.when);
+  if(!L.length){$('#cList').innerHTML='<p class="empty">Você ainda não publicou nenhuma carona.</p>';return}
+  const parts=await Promise.all(L.map(async x=>{
+   let ints=[];try{ints=await F.interests(x.id)}catch(e){}
+   const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">Falar no WhatsApp</a>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'">Aceitar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
+   return rideCard(x,'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
+  }));
+  $('#cList').innerHTML=parts.join('');
+ }catch(err){$('#cList').innerHTML='<p class="err">Erro: '+esc(err.code||err.message)+'</p>'}
+}
+$('#cMy').onclick=showMine;
+$('#cList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const card=b.closest('.rc[data-id]')||b.closest('.rc').parentElement.closest('.rc[data-id]');
+ const id=card&&card.dataset.id,owner=card&&card.dataset.uid,act=b.dataset.act,F=window.FB;
+ try{
+  if(act==='int'){
+   if(!needGoogle())return;
+   if(card.querySelector('.cf'))return;
+   const f=document.createElement('form');f.className='cf';
+   f.innerHTML='<label>Seu WhatsApp (só o dono da carona vê) <input type="tel" required placeholder="(34) 99999-9999" value="'+esc(store.get('vdq-phone')||'')+'"></label><label>Mensagem <input maxlength="280" placeholder="Ex.: estou no ponto da esquina"></label><div class="row"><button class="go" style="flex:none">Enviar interesse</button></div>';
+   card.appendChild(f);
+   f.addEventListener('submit',async ev=>{ev.preventDefault();const [ph,ms]=f.querySelectorAll('input');if(ph.value.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
+    store.set('vdq-phone',ph.value.trim());
+    try{await F.interest(id,ms.value.trim().slice(0,280),ph.value.trim());f.outerHTML='<p class="maph">Interesse enviado. Quando a pessoa aceitar, o botão do WhatsApp dela aparece aqui (toque em Procurar de novo).</p>'}catch(err){toast('Erro: '+(err.code||err.message))}});
+  }
+  if(act==='contact'){const ph=await F.contact(id);if(ph){b.outerHTML='<a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(ph,'Oi! Vi sua carona no Vai de quê'))+'">Falar no WhatsApp</a>'}else toast('Contato indisponível.')}
+  if(act==='acc'){if(!needGoogle())return;await F.accept(id,b.dataset.u);toast('Aceito! Agora vocês dois veem o WhatsApp um do outro.');showMine()}
+  if(act==='close'){await F.close(id);showMine()}
+  if(act==='del'){await F.remove(id);showMine()}
+  if(act==='blk'){const bl=blocked();bl.push(owner);store.set('vdq-block',bl);card.remove();toast('Pessoa bloqueada. As caronas dela não aparecem mais para você.')}
+  if(act==='rep'){
+   if(!needGoogle())return;if(card.querySelector('.repf'))return;
+   const target=b.dataset.u||owner,f=document.createElement('form');f.className='cf repf';
+   f.innerHTML='<label>O que aconteceu? <textarea rows="2" maxlength="480" required></textarea></label><div class="row"><button class="go" style="flex:none">Enviar denúncia</button></div>';
+   card.appendChild(f);f.addEventListener('submit',async ev=>{ev.preventDefault();try{await F.report(target,id,f.querySelector('textarea').value.trim().slice(0,480));f.outerHTML='<p class="maph">Denúncia enviada. Obrigado.</p>'}catch(err){toast('Erro: '+(err.code||err.message))}});
+  }
+ }catch(err){toast('Erro: '+(err.code||err.message))}
+});
+if(window.FB){userBar();if(window.FB.user())loadShared()}
+}
+</script>
+<script type="module">
+// Firebase (login, preços compartilhados e carona)
+const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+const cfg={apiKey:"AIzaSyCGUdFY3Zhjb-yZAw7ShX-x0eWKJL0OX4A",authDomain:"vai-de-que.firebaseapp.com",projectId:"vai-de-que",storageBucket:"vai-de-que.firebasestorage.app",messagingSenderId:"622167426293",appId:"1:622167426293:web:bc89ba3335e678314431bc"};
+try{
+ const [{initializeApp},A,S]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const app=initializeApp(cfg),auth=A.getAuth(app),db=S.getFirestore(app);
+ const cellOf=(lat,lng)=>(Math.round(lat*2)/2).toFixed(1)+','+(Math.round(lng*2)/2).toFixed(1);
+ let user=null;
+ const ride=id=>S.doc(db,'rides',id);
+ window.FB={
+  user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
+  async login(){const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
+  async logout(){await A.signOut(auth)},
+  async saveObs(o){if(!user)return;await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
+  async loadObs(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'obs'),S.where('cell','==',cellOf(lat,lng)),S.limit(400)));return s.docs.map(d=>d.data())},
+  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng)});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
+  async listRides(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('cell','==',cellOf(lat,lng)),S.limit(300)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
+  async myRides(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('uid','==',user.uid),S.limit(50)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
+  async interest(id,msg,phone){await S.setDoc(S.doc(db,'rides',id,'interests',user.uid),{uid:user.uid,name:user.displayName||'Usuário',photo:user.photoURL||'',msg,phone,created:S.serverTimestamp()})},
+  async interests(id){const s=await S.getDocs(S.collection(db,'rides',id,'interests'));return s.docs.map(d=>d.data())},
+  async accept(id,uid){await S.updateDoc(ride(id),{acc:S.arrayUnion(uid)})},
+  async contact(id){const s=await S.getDoc(S.doc(db,'rides',id,'private','contact'));return s.exists()?s.data().phone:null},
+  async close(id){await S.updateDoc(ride(id),{status:'fechada'})},
+  async remove(id){await S.deleteDoc(ride(id))},
+  async report(target,rideId,reason){await S.addDoc(S.collection(db,'reports'),{by:user.uid,target,ride:rideId,reason,created:S.serverTimestamp()})}
+ };
+ A.onAuthStateChanged(auth,u=>{user=u;if(!u)A.signInAnonymously(auth).catch(()=>{});window.dispatchEvent(new Event('fb-auth'))});
+ window.dispatchEvent(new Event('fb-ready'));
+}catch(e){console.warn('Firebase indisponível',e);const u=document.getElementById('cU');if(u)u.textContent='Carona indisponível agora (sem conexão com o servidor).'}
 </script>
 </body>
 </html>
