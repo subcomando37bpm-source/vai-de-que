@@ -4,117 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vai de quê?</title>
-<meta name="claude:search" content="Comparador de apps de corrida: digite origem e destino e veja uma lista de opções de carro e moto de Uber, 99 e inDrive com preço estimado, ordenada do mais barato ao mais caro. Ao tocar numa opção, abre o app escolhido para concluir o pedido. Visual de lista de resultados no estilo de sites de reserva e comparação de preços.">
+<meta name="claude:search" content="Comparador de apps de corrida: digite origem e destino e veja uma lista de opções de carro e moto de Uber, 99 e inDrive com preço estimado, ordenada do mais barato ao mais caro. Ao tocar numa opção, abre o app escolhido para concluir o pedido. Visual de app de corrida: mapa em cima, cartão com as opções embaixo, abas Corrida, Carona e Conta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#05a660">
 <style>
 /*
-VOICE: prático e direto, como um painel de comparação de preços.
-IDEA: a lista de resultados de um buscador de viagens, cada corrida como um bilhete.
-PICTURE: a própria lista de opções, com o preço grande à direita de cada bilhete.
-COLOUR and TYPE: asfalto escuro, faixa azul-cobalto, acento coral; Archivo.
-LAYOUT: uma coluna de celular: busca no topo, resumo da rota, filtros, lista.
+VOICE: prático e direto, como os apps de corrida.
+IDEA: mapa em cima, cartão branco embaixo, opções como linhas limpas.
+COLOUR and TYPE: tinta quase preta, branco, acento verde; Inter.
+LAYOUT: mapa fixo no topo, folha arredondada que sobe por cima, barra de abas embaixo.
 */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1218);--card:light-dark(#fff,#181c25);--ink:light-dark(#151922,#eef0f5);--mut:light-dark(#5b6375,#9aa3b5);--line:light-dark(#e1e4eb,#2a303d);--blue:#2346d8;--blue2:light-dark(#e8edff,#1b2550);--coral:#ff5a36}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1014);--soft:light-dark(#f2f3f5,#1b1e25);--card:light-dark(#fff,#15181e);--ink:light-dark(#0e1116,#f1f3f6);--mut:light-dark(#6a7180,#9aa2b1);--line:light-dark(#e7e9ee,#272b34);--acc:#05a660;--acc2:light-dark(#e3f6ec,#123325);--blue:#276ef1;--blue2:light-dark(#eef2ff,#1b2550);--coral:#e5484d;--mapH:44dvh}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 64px}
-h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0 0 4px;font-weight:800;text-wrap:balance}
-header p{margin:0;opacity:.85;max-width:52ch}
-main{max-width:720px;margin:-48px auto 40px;padding:0 max(4vw,12px)}
-.box{background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0002;padding:16px}
-.fld{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px;background:var(--card)}
-.fld i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--blue)}
-.fld i.d{background:var(--coral);border-radius:2px}
-.fld input{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:13px 0;outline:none}
-.loc{background:var(--blue2);color:var(--ink);min-height:36px;padding:0 10px;font-size:14px;flex:none;border-radius:10px}
-.fld:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2346d833}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:46px;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.go{background:var(--coral);color:#fff;flex:1;font-size:17px}
+html,body{margin:0}
+body{background:var(--soft);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:84px}
+#map{position:fixed;inset:0 0 auto 0;height:var(--mapH);z-index:0;background:var(--soft)}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px;z-index:3;pointer-events:none}
+.top>*{pointer-events:auto}
+.fab{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 10px #0003;font-size:18px;overflow:hidden}
+.fab img{width:100%;height:100%;object-fit:cover}
+.brand{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 2px 10px #0003;font-weight:800;font-size:15px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
+#mapw{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;background:var(--card);border-radius:99px;padding:5px;box-shadow:0 2px 10px #0003}
+#mapw[hidden]{display:none}
+#mapw .chip{min-height:36px;font-size:14px;border:0;padding:0 12px}
+main{position:relative;z-index:2;margin:calc(var(--mapH) - 22px) auto 0;max-width:640px;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0002;min-height:calc(100dvh - var(--mapH) + 22px);padding:8px 16px 20px}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
+h1{font-size:24px;line-height:1.15;margin:4px 0 14px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:20px;margin:6px 0 6px;font-weight:800}
+.srch{position:relative;background:var(--soft);border-radius:16px;padding:6px 10px}
+.fld{display:flex;align-items:center;gap:12px;padding:0 2px;margin:0}
+.fld+.sug+.fld,.fld+.fld{border-top:1px solid var(--line)}
+.fld i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--ink);margin-left:6px}
+.fld i.d{border-radius:2px;background:var(--ink)}
+.fld input{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:14px 0;outline:none}
+.fld input::placeholder{color:var(--mut)}
+.loc{background:var(--card);color:var(--ink);min-height:34px;padding:0 10px;font-size:13px;flex:none;border-radius:99px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts{margin-top:10px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--ink);color:var(--bg);flex:1;font-size:17px}
 .go:disabled{opacity:.6}
-.sw{background:var(--blue2);color:var(--ink);width:46px;padding:0}
+.sw{background:var(--soft);color:var(--ink);padding:0 14px}
+.sq{width:48px;padding:0}
 .man{margin-top:10px;font-size:14px;color:var(--mut)}
-.man summary{cursor:pointer;min-height:32px}
+.man summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .man .row input{width:90px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.route{margin:18px 2px 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
-.route b{font-size:22px}
-.route a{color:var(--blue);font-size:14px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
-.chip{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:40px;border-radius:99px;flex:none;font-size:15px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.list{display:grid;gap:10px}
-.tk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:inherit;text-decoration:none;position:relative;transition:transform .15s}
-.tk:active{transform:scale(.98)}
-.lg{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
-.tk h3{margin:0;font-size:17px;line-height:1.2}
+.route{margin:16px 0 4px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.route b{font-size:20px}
+.route a{color:var(--blue);font-size:14px;font-weight:600}
+.via{color:var(--mut);font-size:13px;margin:0 0 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chip{background:var(--soft);color:var(--ink);min-height:38px;border-radius:99px;flex:none;font-size:15px;padding:0 16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grp{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px}
+.list{display:grid}
+.tk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 8px;color:inherit;text-decoration:none;border-radius:14px;border:2px solid transparent;transition:background .15s,transform .15s}
+.tk+.tk{box-shadow:0 -1px 0 var(--line)}
+.tk:hover{background:var(--soft)}
+.tk:active{transform:scale(.985)}
+.tk.best{border-color:var(--ink);box-shadow:none}
+.tk.best+.tk{box-shadow:none}
+.lg{width:52px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;position:relative}
+.lg em{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:16px;background:var(--card);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 1px 3px #0003}
+.tk h3{margin:0;font-size:16px;line-height:1.2;font-weight:700}
 .tk small{color:var(--mut);font-size:13px;display:block}
 .pr{text-align:right;white-space:nowrap}
-.pr b{font-size:21px;display:block;line-height:1.1}
-.pr small{font-size:13px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin:4px 4px 0 0;background:var(--blue2);color:var(--ink)}
-.tag.c{background:var(--coral);color:#fff}
-.note{font-size:14px;color:var(--mut);margin:18px 2px}
-.empty{text-align:center;color:var(--mut);padding:28px 10px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.pr b{font-size:18px;display:block;line-height:1.15}
+.pr small{font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin:4px 4px 0 0;background:var(--soft);color:var(--ink)}
+.tag.c{background:var(--acc2);color:var(--acc)}
+.tag.p{background:#fff1e6;color:#b4530a}
+.note{font-size:12px;color:var(--mut);margin:22px 0 0}
+.empty{text-align:center;color:var(--mut);padding:24px 10px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.on{opacity:1}
-.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:15}
 .sheet.on{display:flex}
-.sheet .box{width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px}
+.sheet .box{width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px;background:var(--card)}
 .sheet h2{margin:0 0 6px;font-size:22px}
-.sheet ol{padding-left:20px;margin:10px 0 16px}
 .err{color:var(--coral);font-size:14px;margin-top:8px}
-.ask{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,94vw);background:var(--card);border:2px solid var(--blue);border-radius:16px;box-shadow:0 10px 30px #0004;padding:14px;z-index:6;display:none}
+.ask{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(560px,94vw);background:var(--card);border-radius:18px;box-shadow:0 10px 40px #0005;padding:16px;z-index:12;display:none}
 .ask.on{display:block}
-.ask p{margin:0 0 8px;font-weight:600}
+.ask p{margin:0 0 8px;font-weight:700}
 .ask input{width:120px;font:inherit;font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.lrn{font-size:12px;color:var(--mut);display:block}
-#map{height:320px;border-radius:12px;margin-top:10px;position:relative;z-index:0}
+.lrn{font-size:12px;color:var(--acc);display:block;font-weight:600}
 .maph{font-size:13px;color:var(--mut);margin-top:6px}
-.sug{display:grid;gap:4px;margin:-6px 0 10px}
+.sug{display:grid;gap:2px;margin:0 0 6px}
 .sug:empty{display:none}
-.sug button{justify-content:flex-start;text-align:left;min-height:44px;background:var(--blue2);color:var(--ink);font-weight:400;font-size:15px;padding:6px 12px}
-.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mut)}
-#car{margin-top:18px}
-#car h2{margin:0 0 4px;font-size:22px}
-#car .sw{width:auto;padding:0 14px}
-.cf{display:grid;gap:8px;margin-top:10px}
-.cf input,.cf textarea,.cf select,#cRad{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.rc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:6px}
+.sug button{justify-content:flex-start;text-align:left;min-height:46px;background:var(--card);color:var(--ink);font-weight:500;font-size:15px;padding:6px 12px;border-radius:10px}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
+.seg button{flex-direction:column;gap:2px;min-height:68px;background:var(--soft);color:var(--ink);font-size:13px;padding:6px 4px;border-radius:14px}
+.seg button span{font-size:22px}
+.cf{display:grid;gap:10px;margin-top:12px;background:var(--soft);border-radius:16px;padding:14px}
+.cf label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.cf input,.cf textarea,.cf select,#cRad,.pf input{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:400}
+.rc{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;display:grid;gap:6px}
 .rc .who{display:flex;gap:10px;align-items:center}
-.rc img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.rc img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .rc small{color:var(--mut)}
-.rc .row .sw,.rc .row .go{min-height:40px;font-size:15px}
+.rc .row .sw,.rc .row .go{min-height:42px;font-size:15px}
 .wa{background:#25d366;color:#fff}
+.top,#mapw{transition:opacity .2s}
+body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex-direction:column;gap:0;min-height:58px;background:none;color:var(--mut);font-size:12px;font-weight:600;border-radius:12px}
+.tabs button span{font-size:22px;line-height:1.2}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true] span{transform:scale(1.08)}
+.prof{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.prof .av{width:64px;height:64px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:28px;overflow:hidden;flex:none}
+.prof .av img{width:100%;height:100%;object-fit:cover}
+.pf{display:grid;gap:10px}
+.pf label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stat div{background:var(--soft);border-radius:14px;padding:12px}
+.stat b{font-size:22px;display:block}
+.stat small{color:var(--mut)}
+.gbtn{background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%;font-size:16px}
+.gbtn b{font-size:19px;font-weight:900;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#welcome{position:fixed;inset:0;z-index:30;background:var(--card);display:none;overflow:auto}
+#welcome.on{display:block}
+.wh{background:linear-gradient(160deg,#05a660,#037a48);color:#fff;padding:48px 24px 72px;position:relative;overflow:hidden}
+.wh:after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:38px solid #ffffff1a}
+.wh .mark{background:#fff;color:var(--acc);width:52px;height:52px;border-radius:16px;font-size:28px;margin-bottom:20px}
+.wh h1{font-size:32px;margin:0 0 8px;color:#fff}
+.wh p{margin:0;opacity:.9;max-width:34ch;font-size:17px}
+.wb{max-width:480px;margin:-40px auto 0;background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px 32px;position:relative}
+.wb ul{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:14px}
+.wb li{display:flex;gap:12px;align-items:flex-start}
+.wb li span{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+.wb li small{display:block;color:var(--mut)}
+.wb .skip{background:none;color:var(--mut);width:100%;font-weight:500;font-size:15px;margin-top:6px}
+.chk{display:flex!important;grid-template-columns:none!important;gap:10px!important;align-items:flex-start;font-weight:400!important;font-size:14px!important;color:var(--mut)}
+.chk input{width:22px;height:22px;flex:none;margin:0}
+@media(min-width:900px){:root{--mapH:100dvh}main{position:fixed;left:24px;top:24px;bottom:96px;margin:0;width:420px;border-radius:22px;overflow:auto;min-height:0}.top{left:auto}body{padding:0}.tabs{left:24px;right:auto;width:420px;bottom:24px;border-radius:18px;border:0;box-shadow:0 4px 20px #0003}.toast,.ask{left:468px;transform:none}#mapw{left:calc(50% + 220px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-<h1>Vai de quê?</h1>
-<p>Compare Uber, 99 e inDrive para a sua corrida e abra o app escolhido em um toque.</p>
-</header>
+<div id="map" aria-label="Mapa"></div>
+<div class="top">
+ <button type="button" class="fab" id="meB" aria-label="Minha conta">👤</button>
+ <div class="brand"><span class="mark">?</span>Vai de quê?</div>
+ <button type="button" class="fab" id="locB" aria-label="Ir para minha localização">◎</button>
+</div>
+<div id="mapw" hidden><button type="button" class="chip" id="mo" aria-pressed="false">🔵 Mudar origem</button><button type="button" class="chip" id="md" aria-pressed="true">🔴 Mudar destino</button></div>
 <main>
-<form class="box" id="f">
-  <label class="fld"><i></i><input id="o" placeholder="De onde? Ex.: Rua Artur Machado, 100, Uberaba" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização">📍 Aqui</button></label>
+<div class="grab"></div>
+<section id="tabRide">
+<h1 id="hi">Para onde vamos?</h1>
+<form id="f">
+ <div class="srch">
+  <label class="fld"><i></i><input id="o" placeholder="De onde?" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização">📍 Aqui</button></label>
   <div class="sug" id="sug-o"></div>
-  <label class="fld"><i class="d"></i><input id="d" placeholder="Para onde? Ex.: Shopping Uberaba" autocomplete="off" required></label>
+  <label class="fld"><i class="d"></i><input id="d" placeholder="Para onde?" autocomplete="off" required></label>
   <div class="sug" id="sug-d"></div>
-  <div class="row"><button type="button" class="sw" id="sw" aria-label="Inverter origem e destino">⇅</button><button type="button" class="sw" style="width:auto" id="mapb">🗺️ Mapa</button><button class="go" id="go">Comparar preços</button></div>
-  <details class="man" id="man"><summary>Ajustar distância e tempo manualmente</summary>
-    <div class="row"><label>km <input id="km" type="number" min="0.5" step="0.1" inputmode="decimal"></label><label>min <input id="mn" type="number" min="1" step="1" inputmode="numeric"></label><button type="button" class="sw" style="width:auto" id="ap">Aplicar</button></div>
-  </details>
-  <div id="mapw" hidden><div class="mrow">Tocar no mapa coloca o alfinete de: <button type="button" class="chip" id="mo" aria-pressed="false">🔵 Origem</button><button type="button" class="chip" id="md" aria-pressed="true">🔴 Destino</button></div><div id="map"></div><div class="maph">Escolha acima qual alfinete quer mudar e toque no lugar certo do mapa. Também dá para segurar e arrastar o alfinete.</div></div>
-  <div class="err" id="err" hidden></div>
+ </div>
+ <div class="row acts"><button type="button" class="sw sq" id="sw" aria-label="Inverter origem e destino">⇅</button><button type="button" class="sw" id="mapb">📌 Marcar no mapa</button><button class="go" id="go">Ver preços</button></div>
+ <details class="man" id="man"><summary>Ajustar distância e tempo manualmente</summary>
+  <div class="row"><label>km <input id="km" type="number" min="0.5" step="0.1" inputmode="decimal"></label><label>min <input id="mn" type="number" min="1" step="1" inputmode="numeric"></label><button type="button" class="sw" id="ap">Aplicar</button></div>
+ </details>
+ <div class="err" id="err" hidden></div>
 </form>
 <div id="out"></div>
-<section class="box" id="car">
- <h2>🤝 Carona</h2>
- <p class="maph" style="margin:0 0 10px">Ofereça ou peça carona no trajeto buscado acima. O app procura pessoas que saem e chegam perto de você.</p>
- <div id="cU" class="maph" style="margin-bottom:8px">Carregando…</div>
- <div class="row"><button type="button" class="sw" id="cProc">🔎 Procurar</button><button type="button" class="sw" id="cOf">🚗 Oferecer</button><button type="button" class="sw" id="cPe">🙋 Pedir</button><button type="button" class="sw" id="cMy">📋 Minhas</button></div>
+</section>
+<section id="car" hidden>
+ <h1>Carona</h1>
+ <p class="maph" style="margin-top:-8px">Use o mesmo trajeto da aba Corrida. Mostramos quem sai e chega perto de você.</p>
+ <div id="cU" class="maph">Carregando…</div>
+ <div id="cRoute" class="via"></div>
+ <div class="seg"><button type="button" id="cProc"><span>🔎</span>Procurar</button><button type="button" id="cOf"><span>🚗</span>Oferecer</button><button type="button" id="cPe"><span>🙋</span>Pedir</button><button type="button" id="cMy"><span>📋</span>Minhas</button></div>
  <div class="mrow">Distância máxima da origem e do destino: <select id="cRad"><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option><option value="10">10 km</option></select></div>
  <form class="cf" id="cForm" hidden>
   <b id="cFT"></b>
@@ -127,8 +191,40 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
  <div id="cList"></div>
  <details class="man"><summary>Dicas de segurança</summary><ul style="margin:6px 0;padding-left:18px"><li>Combine o encontro em lugar público e movimentado.</li><li>Confira o nome e a foto antes de entrar no carro.</li><li>Compartilhe a viagem com alguém de confiança.</li><li>Na dúvida, não vá. Use Denunciar ou Bloquear se algo parecer errado.</li></ul>O endereço exato não aparece para ninguém: mostramos só o bairro e um ponto aproximado (cerca de 500 m).</details>
 </section>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 9</small></p>
+<section id="acct" hidden>
+ <h1>Minha conta</h1>
+ <div id="aBox"></div>
+</section>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas pela distância e pelo tempo da rota, com tarifas médias de cada categoria; o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas se ajustam com os preços reais informados pelos usuários. <small>Versão 10</small></p>
 </main>
+<nav class="tabs" role="tablist">
+ <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
+ <button type="button" role="tab" data-tab="car" aria-selected="false"><span>🤝</span>Carona</button>
+ <button type="button" role="tab" data-tab="acct" aria-selected="false"><span>👤</span>Conta</button>
+</nav>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
+ <div class="wh"><div class="mark">?</div><h1 id="wT">Vai de quê?</h1><p>Compare Uber, 99, inDrive, moto, ônibus e carona, e vá do jeito que sair melhor.</p></div>
+ <div class="wb">
+  <div id="w1">
+   <ul>
+    <li><span>💰</span><div><b>Todos os preços numa tela</b><small>Carro, moto, táxi, ônibus e apps da cidade.</small></div></li>
+    <li><span>🤝</span><div><b>Carona com quem vai pro mesmo lado</b><small>Ofereça ou peça, com contato só depois do aceite.</small></div></li>
+    <li><span>📈</span><div><b>Preço que aprende</b><small>Cada valor real informado deixa a estimativa mais certa para todos.</small></div></li>
+   </ul>
+   <button type="button" class="btn gbtn" id="wG" disabled><b>G</b> Criar conta / entrar com Google</button>
+   <p class="maph" id="wMsg" style="text-align:center">Carregando…</p>
+   <button type="button" class="skip" id="wSkip">Agora não, só quero ver preços</button>
+  </div>
+  <form id="w2" class="pf" hidden>
+   <h2>Complete seu cadastro</h2>
+   <p class="maph" style="margin:-4px 0 4px">É assim que as pessoas vão te ver na carona.</p>
+   <label>Nome <input id="wName" required maxlength="40" autocomplete="name"></label>
+   <label>WhatsApp com DDD <input id="wPhone" type="tel" required placeholder="(34) 99999-9999" autocomplete="tel"></label>
+   <label class="chk"><input type="checkbox" id="wOk" required> Concordo em tratar todos com respeito, combinar encontros em lugar público e não cobrar mais que a divisão dos custos na carona.</label>
+   <button class="go" style="margin-top:6px">Começar</button>
+  </form>
+ </div>
+</div>
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="box">
   <h2 id="shT"></h2><p id="shP" style="margin:0;color:var(--mut)"></p>
   <ol><li>Este app não aceita receber o endereço de outro app, então copiamos o destino para você.</li><li>Toque em <b>Abrir app</b>.</li><li>No app, toque em “Para onde?” e cole o endereço.</li></ol>
@@ -141,6 +237,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 // Tarifas de referência para Uberaba/MG (UberX 2,50+1,06/km+0,19/min, mín. 6, reajustada ~40% pela alta de 2025; demais categorias proporcionais)
 const OPTS=[
@@ -217,22 +314,43 @@ function uberWeb(){
  p.set('dropoff[nickname]',R.dTxt);p.set('dropoff[formatted_address]',R.d&&R.d.endereco||R.dTxt);
  return 'https://m.uber.com/ul/?'+p.toString();
 }
+const UBA={lat:-19.7472,lng:-47.9381};
+function others(){
+ const out=[],o=R.o&&R.o.lat?R.o:null,d=R.d&&R.d.lat?R.d:null;
+ const od=(o?encodeURIComponent(o.lat+','+o.lng):encodeURIComponent(R.oTxt))+'&destination='+(d?encodeURIComponent(d.lat+','+d.lng):encodeURIComponent(R.dTxt));
+ const gm=m=>'https://www.google.com/maps/dir/?api=1&travelmode='+m+'&origin='+od;
+ const inUba=!o||hav(o,UBA)<35;
+ if(R.km<=3)out.push({ic:'🚶',bg:'#e9ecef',ink:'#111',nm:'A pé',sub:'cerca de '+Math.round(R.km*13)+' min',price:'Grátis',href:gm('walking'),cheap:1});
+ if(R.km<=8)out.push({ic:'🚲',bg:'#e9ecef',ink:'#111',nm:'Bicicleta',sub:'cerca de '+Math.round(R.km*4.5+2)+' min',price:'Grátis',href:gm('bicycling')});
+ out.push({ic:'🚌',bg:'#0b6bcb',nm:'Ônibus urbano',sub:inUba?'Horários e linhas no Google Maps':'Linhas no Google Maps',price:inUba?'R$ 6,00':'Ver',small:inUba?'R$ 7,00 em dinheiro':'',href:gm('transit')});
+ if(inUba)out.push({ic:'🚖',bg:'#f2b705',ink:'#111',nm:'Buenos Driver',sub:'App de corrida de Uberaba, com motoristas da cidade',price:'No app',small:'preço no app',href:'https://www.buenosdrivers.com.br/'});
+ out.push({ic:'🤝',bg:'#05a660',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
+ return out;
+}
 function render(){
  const out=$('#out');if(!R){out.innerHTML='';return}
- let rows=OPTS.map((o,i)=>({o,i,p:price(o,R.km,R.mn)})).filter(r=>filt==='todos'||r.o.tp===filt).sort((a,b)=>a.p.mid-b.p.mid);
- const cheapest=rows[0]&&rows[0].i,cheapCar=(rows.find(r=>r.o.tp==='carro')||{}).i;
+ const all=OPTS.map((o,i)=>({o,i,p:price(o,R.km,R.mn)})).sort((a,b)=>a.p.mid-b.p.mid);
+ const cheapest=all[0]&&all[0].i;
  const gm='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(R.o&&R.o.endereco||R.oTxt)+'&destination='+encodeURIComponent(R.d&&R.d.endereco||R.dTxt);
- out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · cerca de ${Math.round(R.mn)} min${peak()?' · <span class="tag c">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Conferir rota no Maps</a></div>
- <div class="route" style="margin-top:-6px"><small style="color:var(--mut)">${esc((R.o&&R.o.endereco)||R.oTxt)} → ${esc((R.d&&R.d.endereco)||R.dTxt)}</small></div>
- <div class="chips">${['todos','carro','moto'].map(c=>`<button class="chip" data-f="${c}" aria-pressed="${filt===c}">${c==='todos'?'Todos':c==='carro'?'Carro':'Moto'}</button>`).join('')}</div>
- <div class="list">${rows.map(r=>{const a=APPS[r.o.app];return`<a class="tk" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}" data-raw="${r.p.raw.toFixed(2)}" data-est="${r.p.mid.toFixed(2)}">
-  <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}</span>
-  <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.i===cheapCar&&r.i!==cheapest?'<span class="tag">Carro mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
-  <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`}).join('')}</div>`;
+ const row=r=>{const a=APPS[r.o.app];return`<a class="tk${r.i===cheapest?' best':''}" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}" data-raw="${r.p.raw.toFixed(2)}" data-est="${r.p.mid.toFixed(2)}">
+  <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}<em>${r.o.tp==='moto'?'🏍️':'🚗'}</em></span>
+  <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">✓ Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
+  <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`};
+ const oth=x=>`<a class="tk" ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'" target="_blank" rel="noopener"'}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
+ const car=all.filter(r=>r.o.tp==='carro'),moto=all.filter(r=>r.o.tp==='moto'),ot=others();
+ const show=k=>filt==='todos'||filt===k;
+ out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
+ <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>
+ <div class="chips">${[['todos','Todos'],['carro','🚗 Carro'],['moto','🏍️ Moto'],['outros','🚌 Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
+ ${show('carro')?'<div class="grp">Carro</div><div class="list">'+car.map(row).join('')+'</div>':''}
+ ${show('moto')?'<div class="grp">Moto</div><div class="list">'+moto.map(row).join('')+'</div>':''}
+ ${show('outros')?'<div class="grp">Outras formas de ir</div><div class="list">'+ot.map(oth).join('')+'</div>':''}`;
 }
 $('#out').addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
+ if(t.dataset.go){e.preventDefault();showTab(t.dataset.go);if(window.FB&&FB.user())searchRides();return}
+ if(!t.dataset.app)return;
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
  store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});
  if(t.dataset.direct){try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
@@ -251,7 +369,7 @@ let HERE=null;const HERE_TXT='Minha localização';
 $('#loc').onclick=()=>{
  if(!navigator.geolocation){showErr('Este navegador não informa a localização. Digite o endereço de origem.');return}
  $('#loc').textContent='…';
- navigator.geolocation.getCurrentPosition(p=>{HERE={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};$('#o').value=HERE_TXT;$('#loc').textContent='📍 Aqui';showErr('');toast('Localização encontrada.')},
+ navigator.geolocation.getCurrentPosition(p=>{HERE={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};$('#o').value=HERE_TXT;$('#loc').textContent='📍 Aqui';showErr('');ensureMap(HERE,16).then(ok=>{if(ok){meDot(HERE);if(!MK.o)MAP.setView([HERE.lat,HERE.lng],16)}})},
  ()=>{$('#loc').textContent='📍 Aqui';showErr('Não consegui sua localização. Libere a permissão de localização para esta página ou digite o endereço de origem.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 };
 $('#o').addEventListener('input',()=>{if($('#o').value!==HERE_TXT)HERE=null});
@@ -304,17 +422,23 @@ const pinIcon=c=>L.divIcon({className:'',html:'<div style="width:34px;height:34p
 let MODE='d';
 function setMode(k){MODE=k;$('#mo').setAttribute('aria-pressed',k==='o');$('#md').setAttribute('aria-pressed',k==='d')}
 $('#mo').onclick=()=>setMode('o');$('#md').onclick=()=>setMode('d');
-async function showMap(o,d,keepView){
- try{await loadLeaflet()}catch(e){showErr('Não consegui carregar o mapa. Confira a internet.');return}
- $('#mapw').hidden=false;
+let ME=null;
+async function ensureMap(c,z){
+ try{await loadLeaflet()}catch(e){return false}
  if(!MAP){
-  MAP=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
-  for(const k of ['o','d']){MK[k]=L.marker([o.lat,o.lng],{draggable:true,autoPan:true,icon:pinIcon(k==='o'?'#2346d8':'#ff5a36')}).addTo(MAP);MK[k].on('dragend',()=>movePin(k,MK[k].getLatLng()))}
-  MAP.on('click',e=>{MK[MODE].setLatLng(e.latlng);movePin(MODE,e.latlng)});
-  keepView=false;
+  MAP=L.map('map',{zoomControl:false}).setView([(c||UBA).lat,(c||UBA).lng],z||14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
+  MAP.on('click',e=>{if(!MK.o)return;MK[MODE].setLatLng(e.latlng);movePin(MODE,e.latlng)});
  }
+ return true;
+}
+function meDot(p){if(!MAP||!window.L)return;if(!ME)ME=L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',weight:3,fillColor:'#276ef1',fillOpacity:1}).addTo(MAP);else ME.setLatLng([p.lat,p.lng])}
+async function showMap(o,d,keepView){
+ if(!await ensureMap(o)){showErr('Não consegui carregar o mapa. Confira a internet.');return}
+ $('#mapw').hidden=false;
+ if(!MK.o){for(const k of ['o','d']){MK[k]=L.marker([o.lat,o.lng],{draggable:true,autoPan:true,icon:pinIcon(k==='o'?'#276ef1':'#e5484d')}).addTo(MAP);MK[k].on('dragend',()=>movePin(k,MK[k].getLatLng()))}keepView=false}
  MK.o.setLatLng([o.lat,o.lng]);MK.d.setLatLng([d.lat,d.lng]);
- setTimeout(()=>{MAP.invalidateSize();if(!keepView)MAP.fitBounds(L.latLngBounds([[o.lat,o.lng],[d.lat,d.lng]]).pad(.3))},60);
+ setTimeout(()=>{MAP.invalidateSize();if(!keepView)MAP.fitBounds(L.latLngBounds([[o.lat,o.lng],[d.lat,d.lng]]),{paddingTopLeft:[40,innerWidth>=900?60:110],paddingBottomRight:[40,innerWidth>=900?60:50]})},60);
 }
 async function movePin(k,ll){
  const p={lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6)};
@@ -324,9 +448,10 @@ async function movePin(k,ll){
  if($('#o').value.trim()&&$('#d').value.trim()&&$('#o').value!=='…'&&$('#d').value!=='…'){DRAG=true;$('#f').requestSubmit()}
 }
 $('#mapb').onclick=()=>{
- if(R&&R.o&&R.o.lat&&R.d&&R.d.lat){showMap(R.o,R.d);return}
- const c=PIN.o||HERE||{lat:-19.7472,lng:-47.9381};
- const dd=PIN.d||{lat:c.lat+.008,lng:c.lng+.008};
+ scrollTo({top:0,behavior:'smooth'});
+ if(R&&R.o&&R.o.lat&&R.d&&R.d.lat){showMap(R.o,R.d);toast('Toque no mapa ou arraste o alfinete para ajustar.');return}
+ const c=PIN.o||HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
+ const dd=PIN.d||{lat:c.lat+.006,lng:c.lng+.006};
  showMap(c,dd);toast('Arraste os alfinetes ou toque no mapa para marcar o destino.');
 };
 // Sugestões de endereço enquanto digita (Photon / OpenStreetMap)
@@ -378,7 +503,7 @@ $('#f').addEventListener('submit',async e=>{
  }catch(err){
   $('#man').open=true;
   const m=err&&err.message;showErr(m==='rede'?'Sem conexão com o serviço de mapas ('+NETERR+'). Se abriu o arquivo pelo Drive ou por um app de arquivos, abra pelo link do site no Chrome. Ou informe km e minutos abaixo.':m==='origem'?'Não achei o endereço de origem. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':m==='destino'?'Não achei o endereço de destino. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':'Não consegui calcular a rota. Informe km e minutos abaixo.');
- }finally{b.disabled=false;b.textContent='Comparar preços';DRAG=false}
+ }finally{b.disabled=false;b.textContent='Ver preços';DRAG=false}
 });
 const last=store.get('vdq-last');if(last){$('#o').value=last.o||'';$('#d').value=last.d||''}
 // Pergunta "Quanto deu?" quando a pessoa volta do app
@@ -411,7 +536,7 @@ async function loadShared(){
  try{const me=F.user().uid;SHARED=(await F.loadObs(c.lat,c.lng)).filter(x=>x.uid!==me);if(R)render()}catch(e){}
 }
 // ===== Carona =====
-const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const hav0=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const fmtKm=k=>k.toFixed(1).replace('.',',')+' km';
 const fmtWhen=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const approx=x=>Math.round(x*200)/200;
@@ -419,18 +544,19 @@ const bairroOf=t=>{const p=String(t||'').split(' - ').map(x=>x.trim()).filter(Bo
 const waLink=(ph,txt)=>'https://wa.me/'+(String(ph).replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'))+'?text='+encodeURIComponent(txt||'');
 const blocked=()=>store.get('vdq-block')||[];
 let CKIND='oferta';
-function needRoute(){if(R&&R.o&&R.o.lat&&R.d&&R.d.lat)return true;toast('Primeiro busque o trajeto (origem e destino) lá em cima.');$('#o').focus();return false}
+function needRoute(){if(R&&R.o&&R.o.lat&&R.d&&R.d.lat)return true;toast('Primeiro diga de onde e para onde você vai.');showTab('tabRide');setTimeout(()=>$('#d').focus(),300);return false}
 function needGoogle(){const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return false}if(F.isGoogle())return true;toast('Entre com sua conta Google para usar a carona.');$('#cLogin')&&$('#cLogin').focus();return false}
 function userBar(){
  const F=window.FB,u=F&&F.user();
+ acctUI();
  if(!F){$('#cU').textContent='Carregando…';return}
- if(F.isGoogle())$('#cU').innerHTML='Conectado como <b>'+esc(u.displayName||'você')+'</b> · <a href="#" id="cOut" style="color:var(--blue)">Sair</a>';
- else $('#cU').innerHTML='<button type="button" class="go" id="cLogin" style="flex:none;width:100%">Entrar com Google para oferecer ou pedir carona</button>';
+ if(F.isGoogle())$('#cU').innerHTML='Você está como <b>'+esc(u.displayName||'você')+'</b>';
+ else $('#cU').innerHTML='<button type="button" class="btn gbtn" id="cLogin"><b>G</b> Entrar com Google para usar a carona</button>';
 }
 window.addEventListener('fb-auth',()=>{userBar();loadShared()});
 window.addEventListener('fb-ready',()=>{userBar()});
 $('#cU').addEventListener('click',async e=>{
- if(e.target.id==='cLogin'){try{await window.FB.login()}catch(err){toast('Não consegui entrar: '+(err.code||err.message))}}
+ if(e.target.closest('#cLogin')){try{await window.FB.login()}catch(err){toast('Não consegui entrar: '+(err.code||err.message))}}
  if(e.target.id==='cOut'){e.preventDefault();await window.FB.logout()}
 });
 function openForm(kind){
@@ -514,7 +640,78 @@ $('#cList').addEventListener('click',async e=>{
   }
  }catch(err){toast('Erro: '+(err.code||err.message))}
 });
-if(window.FB){userBar();if(window.FB.user())loadShared()}
+// ===== Abas =====
+function showTab(id){
+ for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===id);
+ for(const k of ['tabRide','car','acct'])$('#'+k).hidden=k!==id;
+ if(id==='car')$('#cRoute').textContent=R&&R.o&&R.o.lat?'Trajeto: '+(bairroOf(R.o.endereco||R.oTxt)||R.oTxt)+' → '+(bairroOf(R.d.endereco||R.dTxt)||R.dTxt):'Primeiro escolha origem e destino na aba Corrida.';
+ if(id==='acct')acctUI();
+ const m=document.querySelector('main');if(innerWidth<900&&scrollY>m.offsetTop)scrollTo({top:m.offsetTop-10,behavior:'smooth'});
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
+$('#meB').onclick=()=>showTab('acct');
+$('#locB').onclick=()=>{if(HERE&&MAP){MAP.setView([HERE.lat,HERE.lng],16);meDot(HERE)}else $('#loc').click()};
+ensureMap(UBA,14);
+addEventListener('scroll',()=>document.body.classList.toggle('scr',innerWidth<900&&scrollY>innerHeight*.25),{passive:true});
+// ===== Conta =====
+const prof=()=>store.get('vdq-prof')||{};
+function acctUI(){
+ const F=window.FB,u=F&&F.user(),g=F&&F.isGoogle(),p=prof();
+ const photo=g&&u.photoURL&&/^https:/.test(u.photoURL)?u.photoURL:'';
+ $('#meB').innerHTML=photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤';
+ const n=(store.get(OBS_KEY)||[]).length;
+ if(!g){$('#aBox').innerHTML='<p class="maph" style="margin-top:-6px">Crie sua conta para usar a carona e ajudar a melhorar os preços de todo mundo.</p><button type="button" class="btn gbtn" id="aLogin"><b>G</b> Criar conta / entrar com Google</button><div class="stat"><div><b>'+n+'</b><small>preços reais informados</small></div><div><b>0</b><small>caronas</small></div></div>';return}
+ $('#aBox').innerHTML='<div class="prof"><div class="av">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'👤')+'</div><div><b style="font-size:19px">'+esc(u.displayName||p.name||'Você')+'</b><br><small class="maph">Conta Google conectada</small></div></div>'
+  +'<form class="pf" id="aF"><label>Nome que aparece na carona <input id="aName" maxlength="40" value="'+esc(u.displayName||p.name||'')+'"></label><label>WhatsApp com DDD <input id="aPhone" type="tel" value="'+esc(store.get('vdq-phone')||p.phone||'')+'" placeholder="(34) 99999-9999"></label><button class="go">Salvar</button></form>'
+  +'<div class="stat"><div><b>'+n+'</b><small>preços reais informados</small></div><div><b id="aRides">…</b><small>caronas publicadas</small></div></div>'
+  +'<button type="button" class="sw" id="aOut" style="width:100%">Sair da conta</button>';
+ F.myRides().then(L=>{const e=$('#aRides');if(e)e.textContent=L.length}).catch(()=>{const e=$('#aRides');if(e)e.textContent='–'});
+}
+$('#aBox').addEventListener('click',async e=>{
+ if(e.target.closest('#aLogin'))doLogin();
+ if(e.target.id==='aOut'){store.set('vdq-g',0);await window.FB.logout();toast('Você saiu da conta.')}
+});
+$('#aBox').addEventListener('submit',async e=>{
+ e.preventDefault();const nm=$('#aName').value.trim(),ph=$('#aPhone').value.trim();
+ if(ph&&ph.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
+ store.set('vdq-prof',Object.assign(prof(),{name:nm,phone:ph}));if(ph)store.set('vdq-phone',ph);
+ try{if(nm)await window.FB.setName(nm)}catch(_){}
+ toast('Dados salvos.');acctUI();userBar();
+});
+// ===== Boas-vindas / cadastro no início =====
+const W=$('#welcome');
+function welcome(step){W.classList.add('on');$('#w1').hidden=step!==1;$('#w2').hidden=step!==2}
+function closeWelcome(){W.classList.remove('on')}
+async function doLogin(){
+ const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return}
+ $('#wMsg').textContent='Abrindo o Google…';
+ try{await F.login()}catch(err){$('#wMsg').textContent='Não deu para entrar ('+(err.code||err.message)+'). Tente de novo.';toast('Não consegui entrar.')}
+}
+$('#wG').onclick=doLogin;
+$('#wSkip').onclick=()=>{try{sessionStorage.setItem('vdq-skip','1')}catch(_){}closeWelcome()};
+$('#w2').addEventListener('submit',async e=>{
+ e.preventDefault();const nm=$('#wName').value.trim(),ph=$('#wPhone').value.trim();
+ if(ph.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');$('#wPhone').focus();return}
+ store.set('vdq-prof',{name:nm,phone:ph,ok:Date.now()});store.set('vdq-phone',ph);
+ try{await window.FB.setName(nm)}catch(_){}
+ closeWelcome();userBar();toast('Pronto, '+nm.split(' ')[0]+'! Para onde vamos?');
+});
+function checkWelcome(){
+ const F=window.FB,skip=(()=>{try{return sessionStorage.getItem('vdq-skip')}catch(_){return null}})();
+ if(F&&F.isGoogle()){
+  store.set('vdq-g',1);
+  if(!prof().ok){const u=F.user();$('#wName').value=$('#wName').value||u.displayName||'';$('#wPhone').value=$('#wPhone').value||store.get('vdq-phone')||'';welcome(2)}else closeWelcome();
+  const fn=(F.user().displayName||prof().name||'').split(' ')[0];$('#hi').textContent=fn?'Para onde vamos, '+fn+'?':'Para onde vamos?';
+  return;
+ }
+ $('#hi').textContent='Para onde vamos?';
+ $('#wG').disabled=!F;$('#wMsg').textContent=F?'Usamos sua conta Google: sem senha nova para decorar.':'Carregando…';
+ if(!skip)welcome(1);
+}
+if(!store.get('vdq-g')&&!(()=>{try{return sessionStorage.getItem('vdq-skip')}catch(_){return null}})())welcome(1);
+window.addEventListener('fb-auth',checkWelcome);
+window.addEventListener('fb-ready',checkWelcome);
+if(window.FB){userBar();checkWelcome();if(window.FB.user())loadShared()}
 }
 </script>
 <script type="module">
@@ -531,6 +728,7 @@ try{
   user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
   async login(){const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
   async logout(){await A.signOut(auth)},
+  async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
   async saveObs(o){if(!user)return;await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
   async loadObs(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'obs'),S.where('cell','==',cellOf(lat,lng)),S.limit(400)));return s.docs.map(d=>d.data())},
   async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng)});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
@@ -546,7 +744,7 @@ try{
  };
  A.onAuthStateChanged(auth,u=>{user=u;if(!u)A.signInAnonymously(auth).catch(()=>{});window.dispatchEvent(new Event('fb-auth'))});
  window.dispatchEvent(new Event('fb-ready'));
-}catch(e){console.warn('Firebase indisponível',e);const u=document.getElementById('cU');if(u)u.textContent='Carona indisponível agora (sem conexão com o servidor).'}
+}catch(e){console.warn('Firebase indisponível',e);const u=document.getElementById('cU');if(u)u.textContent='Carona indisponível agora (sem conexão com o servidor).';const m=document.getElementById('wMsg');if(m)m.textContent='Cadastro indisponível agora. Você pode ver os preços mesmo assim.'}
 </script>
 </body>
 </html>
