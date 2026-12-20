@@ -122,6 +122,21 @@ body.srchm .sbar{display:flex}}
 .rc small{color:var(--mut)}
 .rc .row .sw,.rc .row .go{min-height:42px;font-size:15px}
 .wa{background:#25d366;color:#fff}
+.chat{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+.chat.on{display:flex}
+.chat header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.chat header b{flex:1;font-size:17px}
+.chat header button{min-height:38px;font-size:14px;padding:0 10px}
+.chat .msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--soft)}
+.chat .m{max-width:80%;padding:8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.chat .m.me{align-self:flex-end;background:var(--acc);color:#fff;border-color:var(--acc)}
+.chat .m small{display:block;font-size:11px;opacity:.7}
+.chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat form input{flex:1}
+.chat .tip{font-size:12px;color:var(--mut);padding:6px 12px;text-align:center}
+.cv{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:8px;cursor:pointer;background:var(--card);width:100%;text-align:left;font:inherit;color:inherit}
+.cv span{flex:1;min-width:0}.cv small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .nw{background:#e5484d;color:#fff;border-radius:10px;font-size:12px;padding:2px 8px}
 .ch{font-size:17px;margin:20px 0 4px}
 .tabs button{position:relative}
 .bd{position:absolute;top:4px;left:calc(50% + 6px);background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
@@ -214,7 +229,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 18 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 19 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -251,6 +266,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <p id="shF" hidden style="font-size:14px;color:var(--mut);margin:12px 0 0">Não abriu? Se o app não estiver instalado, <a id="shS" href="#" target="_blank" rel="noopener" style="color:var(--blue)">baixe na loja</a>.</p>
 </div></div>
 <div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
+<div class="chat" id="chat" role="dialog" aria-modal="true" aria-label="Conversa da carona"><header><button type="button" class="sw" id="chX" aria-label="Voltar">←</button><b id="chN">Conversa</b><button type="button" class="sw" id="chB">Bloquear</button><button type="button" class="sw" id="chR">Denunciar</button></header><p class="tip" id="chT">🔒 Só vocês dois veem esta conversa. Combine local e horário em lugar público; não envie documentos nem senhas.</p><div class="msgs" id="chM"></div><form id="chF"><input id="chI" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem"><button class="go" style="flex:none">Enviar</button></form></div>
 <div class="toast" id="t"></div>
 <script>
 {
@@ -690,7 +706,7 @@ $('#cProc').onclick=()=>carHome();
 async function mineCard(x){
  const F=window.FB;let ints=[];try{ints=await F.interests(x.id)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
- const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">Falar no WhatsApp</a>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'">Aceitar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
+ const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
  return rideCard(x,(x._pend?'<span class="tag p">🔔 '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row">'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
 }
 // Tela de carona sempre atualizada: combinados, minhas caronas e o que tem na cidade
@@ -699,9 +715,12 @@ async function carHome(quiet){
  const F=window.FB;if(!F||!F.user())return;
  const me=F.user().uid,bl=blocked(),now=Date.now(),parts=[];let alert=0;
  if(!quiet&&!$('#cList').innerHTML)$('#cList').innerHTML='<p class="maph">Carregando caronas…</p>';
+ if(F.isGoogle()){let K=[];try{K=(await F.myChats()).filter(c=>!bl.includes(c.users.find(u=>u!==me)))}catch(e){}
+  K.sort((a,b)=>b.lastTs-a.lastTs);const nw=K.filter(c=>c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0)).length;alert+=nw;
+  if(K.length)parts.push('<h2 class="ch">💬 Conversas'+(nw?' <span class="tag p">'+nw+' nova(s)</span>':'')+'</h2>'+K.slice(0,8).map(c=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário',un=c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0);return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(un?'<b class="nw">nova</b>':'')+'</button>'}).join(''))}
  let acc=[];try{acc=(await F.myAccepted()).filter(x=>x.uid!==me&&x.when>now-6*3600e3)}catch(e){}
  alert+=acc.length;
- if(acc.length)parts.push('<h2 class="ch">✅ Combinado com você</h2>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="sw wa" data-act="contact">Ver WhatsApp e combinar</button></div>')).join(''));
+ if(acc.length)parts.push('<h2 class="ch">✅ Combinado com você</h2>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join(''));
  if(F.isGoogle()){let L=[];try{L=(await F.myRides()).filter(x=>x.when>now-6*3600e3).sort((a,b)=>a.when-b.when)}catch(e){}
   if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<h2 class="ch">📋 Minhas caronas</h2>'+h.join(''))}}
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
@@ -709,7 +728,7 @@ async function carHome(quiet){
  const rad=+$('#cRad').value;
  C.forEach(x=>{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=x.dD!=null&&x.dO<=rad&&x.dD<=rad});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
- parts.push('<h2 class="ch">📍 Na sua cidade agora'+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>'));
+ parts.push('<h2 class="ch">📍 Na sua cidade agora'+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>'));
  if(!document.querySelector('#cList .cf'))$('#cList').innerHTML=parts.join('');
  const tb=document.querySelector('.tabs [data-tab=car]');tb.querySelector('.bd')?.remove();if(alert)tb.insertAdjacentHTML('beforeend','<b class="bd">'+alert+'</b>');
  if(CARLAST>=0&&alert>CARLAST)toast('🔔 Novidade na carona! Veja a aba Carona.');CARLAST=alert;
@@ -718,6 +737,7 @@ const showMine=()=>carHome();
 window.addEventListener('fb-auth',()=>carHome(true));
 setInterval(()=>{if(!document.hidden)carHome(true)},60000);
 $('#cList').addEventListener('click',async e=>{
+ const cv=e.target.closest('.cv');if(cv){openChat(cv.dataset.cid,cv.dataset.n);return}
  const b=e.target.closest('[data-act]');if(!b)return;const card=b.closest('.rc[data-id]')||b.closest('.rc').parentElement.closest('.rc[data-id]');
  const id=card&&card.dataset.id,owner=card&&card.dataset.uid,act=b.dataset.act,F=window.FB;
  try{
@@ -731,6 +751,8 @@ $('#cList').addEventListener('click',async e=>{
     store.set('vdq-phone',ph.value.trim());
     try{await F.interest(id,ms.value.trim().slice(0,280),ph.value.trim());f.outerHTML='<p class="maph">Interesse enviado. Quando a pessoa aceitar, o botão do WhatsApp dela aparece aqui (toque em Procurar de novo).</p>'}catch(err){toast('Erro: '+(err.code||err.message))}});
   }
+  if(act==='chat'){if(!needGoogle())return;const me=F.user().uid,other=b.dataset.u||me,oName=b.dataset.n||(card.querySelector('.who b')||{}).textContent||'Usuário';
+   const cid=await F.startChat(id,owner,other,b.dataset.u?{[owner]:F.user().displayName||'Usuário',[other]:oName}:{[owner]:oName,[me]:F.user().displayName||'Usuário'});openChat(cid,oName);return}
   if(act==='contact'){const ph=await F.contact(id);if(ph){b.outerHTML='<a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(ph,'Oi! Vi sua carona no Vai de quê'))+'">Falar no WhatsApp</a>'}else toast('Contato indisponível.')}
   if(act==='acc'){if(!needGoogle())return;await F.accept(id,b.dataset.u);toast('Aceito! Agora vocês dois veem o WhatsApp um do outro.');showMine()}
   if(act==='close'){await F.close(id);showMine()}
@@ -744,6 +766,25 @@ $('#cList').addEventListener('click',async e=>{
   }
  }catch(err){toast('Erro: '+(err.code||err.message))}
 });
+// ===== Conversa da carona (Firestore, só os dois participantes) =====
+let CHAT=null;
+function openChat(cid,name){
+ const F=window.FB;if(!F||!F.isGoogle())return;closeChat();
+ CHAT={cid,name};$('#chN').textContent=name||'Conversa';$('#chM').innerHTML='<p class="maph">Carregando…</p>';$('#chat').classList.add('on');
+ const me=F.user().uid;
+ CHAT.off=F.listenChat(cid,(ms,info)=>{
+  if(!CHAT||CHAT.cid!==cid)return;CHAT.info=info;
+  const bk=info&&info.blocked;$('#chF').hidden=!!bk;$('#chB').textContent=bk===me?'Desbloquear':'Bloquear';$('#chB').hidden=!!(bk&&bk!==me);
+  $('#chM').innerHTML=(ms.length?ms.map(m=>'<div class="m'+(m.from===me?' me':'')+'">'+esc(m.text)+'<small>'+(m.ts?new Date(m.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'enviando…')+'</small></div>').join(''):'<p class="maph">Nenhuma mensagem ainda. Diga oi e combine os detalhes!</p>')+(bk?'<p class="maph">'+(bk===me?'Você bloqueou esta conversa.':'A outra pessoa encerrou esta conversa.')+'</p>':'');
+  const M=$('#chM');M.scrollTop=M.scrollHeight;if(info&&info.lastFrom&&info.lastFrom!==me&&info.lastTs>((info.seen||{})[me]||0))F.chatSeen(cid).catch(()=>{});
+ });
+ setTimeout(()=>$('#chI').focus(),200);
+}
+function closeChat(){if(CHAT&&CHAT.off)CHAT.off();CHAT=null;$('#chat').classList.remove('on')}
+$('#chX').onclick=()=>{closeChat();carHome(true)};
+$('#chF').addEventListener('submit',async e=>{e.preventDefault();const t=$('#chI').value.trim();if(!t||!CHAT)return;$('#chI').value='';try{await window.FB.sendMsg(CHAT.cid,t.slice(0,500))}catch(err){$('#chI').value=t;toast('Não enviou: '+(err.code||err.message))}});
+$('#chB').onclick=async()=>{if(!CHAT)return;const F=window.FB,me=F.user().uid,un=CHAT.info&&CHAT.info.blocked===me;try{await F.chatBlock(CHAT.cid,!un);if(!un){const o=CHAT.info.users.find(u=>u!==me),bl=blocked();bl.push(o);store.set('vdq-block',bl)}else store.set('vdq-block',blocked().filter(u=>!CHAT.info.users.includes(u)));toast(un?'Conversa desbloqueada.':'Bloqueado. Essa pessoa não consegue mais te mandar mensagens.')}catch(err){toast('Erro: '+(err.code||err.message))}};
+$('#chR').onclick=async()=>{if(!CHAT||!CHAT.info)return;const r=prompt('O que aconteceu? (vai para a equipe do Vai de quê)');if(!r)return;const F=window.FB,o=CHAT.info.users.find(u=>u!==F.user().uid);try{await F.report(o,CHAT.info.ride,('[conversa] '+r).slice(0,480));toast('Denúncia enviada. Obrigado.')}catch(err){toast('Erro: '+(err.code||err.message))}};
 // ===== Abas =====
 function showTab(id){
  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===id);
@@ -849,6 +890,15 @@ try{
   async contact(id){const s=await S.getDoc(S.doc(db,'rides',id,'private','contact'));return s.exists()?s.data().phone:null},
   async close(id){await S.updateDoc(ride(id),{status:'fechada'})},
   async remove(id){await S.deleteDoc(ride(id))},
+  async startChat(rideId,owner,other,names){const cid=rideId+'_'+other,ref=S.doc(db,'chats',cid);const s=await S.getDoc(ref);if(!s.exists())await S.setDoc(ref,{ride:rideId,users:[owner,other],names,last:'',lastTs:Date.now(),lastFrom:'',blocked:'',seen:{}});return cid},
+  async myChats(){const s=await S.getDocs(S.query(S.collection(db,'chats'),S.where('users','array-contains',user.uid),S.limit(50)));return s.docs.map(d=>Object.assign({id:d.id},d.data()))},
+  listenChat(cid,cb){let info=null,ms=[];const ref=S.doc(db,'chats',cid);
+   const u1=S.onSnapshot(ref,d=>{info=d.data()||null;cb(ms,info)},()=>{});
+   const u2=S.onSnapshot(S.query(S.collection(db,'chats',cid,'msgs'),S.orderBy('ts'),S.limitToLast(200)),q=>{ms=q.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{from:x.from,text:x.text,ts:x.ts&&x.ts.toMillis?x.ts.toMillis():0}});cb(ms,info)},e=>console.warn(e));
+   return()=>{u1();u2()}},
+  async sendMsg(cid,text){await S.addDoc(S.collection(db,'chats',cid,'msgs'),{from:user.uid,text,ts:S.serverTimestamp()});await S.updateDoc(S.doc(db,'chats',cid),{last:text.slice(0,80),lastTs:Date.now(),lastFrom:user.uid})},
+  async chatSeen(cid){await S.updateDoc(S.doc(db,'chats',cid),{['seen.'+user.uid]:Date.now()})},
+  async chatBlock(cid,on){await S.updateDoc(S.doc(db,'chats',cid),{blocked:on?user.uid:''})},
   async report(target,rideId,reason){await S.addDoc(S.collection(db,'reports'),{by:user.uid,target,ride:rideId,reason,created:S.serverTimestamp()})}
  };
  A.onAuthStateChanged(auth,u=>{user=u;ready=true;if(!u)A.signInAnonymously(auth).catch(()=>{});window.dispatchEvent(new Event('fb-auth'))});
