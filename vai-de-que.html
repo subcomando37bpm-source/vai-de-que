@@ -65,6 +65,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .route b{font-size:20px}
 .route a{color:var(--blue);font-size:14px;font-weight:600}
 .via{color:var(--mut);font-size:13px;margin:0 0 8px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
+.md{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:104px;border-radius:16px;padding:12px 10px;text-align:left;font-size:14px;line-height:1.2;border:2px solid transparent}
+.md .ic{width:28px;height:28px;margin-bottom:4px}.md small{font-size:12px;font-weight:500;opacity:.8}
+.md[data-mode=app]{background:#f1ebff;color:#5b21b6}.md[data-mode=pedido]{background:#fff1e6;color:#b4440a}.md[data-mode=oferta]{background:#e8f2fd;color:#0b5cad}
+.md.on{border-color:currentColor}
+.qh{font-weight:800;font-size:17px;margin:14px 0 2px}
+.conf{background:#fff;border:2px solid #0a8f55;border-radius:14px;padding:10px 12px;font-size:14px}.conf b.h{display:block;color:#067a47;margin-bottom:4px}.conf div{display:flex;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.conf div span{color:var(--mut);min-width:84px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
 .chip{background:var(--soft);color:var(--ink);min-height:38px;border-radius:99px;flex:none;font-size:15px;padding:0 16px}
 .chip[aria-pressed=true]{background:var(--acc);color:#fff}
@@ -231,14 +238,14 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 <section id="tabRide">
 <h1 id="hi">Olá!</h1>
 <form id="f">
- <div class="sbar"><button type="button" class="back" id="back" aria-label="Voltar">←</button><b>Escolha o trajeto</b><button class="go" id="go2" style="flex:none;margin-left:auto;min-height:40px;padding:0 16px;font-size:15px">Ver preços</button></div>
+ <div class="sbar"><button type="button" class="back" id="back" aria-label="Voltar">←</button><b>Escolha o trajeto</b><button class="go" id="go2" style="flex:none;margin-left:auto;min-height:40px;padding:0 16px;font-size:15px">Continuar</button></div>
  <div class="srch">
   <label class="fld"><i></i><input id="o" placeholder="De onde? (sua localização)" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Aqui</button></label>
   <div class="sug" id="sug-o"></div>
   <label class="fld"><i class="d"></i><input id="d" placeholder="Para onde vamos?" autocomplete="off" required></label>
   <div class="sug" id="sug-d"></div>
  </div>
- <div class="row acts"><button type="button" class="sw sq" id="sw" aria-label="Inverter origem e destino"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg></button><button class="go" id="go">Ver preços</button></div>
+ <div class="row acts"><button type="button" class="sw sq" id="sw" aria-label="Inverter origem e destino"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg></button><button class="go" id="go">Continuar</button></div>
  <p class="hint">Digite o endereço ou toque no mapa para marcar o destino.</p>
  <div id="rec"></div>
  <details class="man" id="man"><summary>Ajustar distância e tempo manualmente</summary>
@@ -250,7 +257,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 </section>
 <section id="car" hidden>
  <h1>Carona</h1>
- <p class="maph" style="margin-top:-8px">Use o mesmo trajeto da aba Corrida. Mostramos quem sai e chega perto de você.</p>
+ <p class="maph" style="margin-top:-8px">Use o trajeto escolhido na aba Trajeto. Mostramos quem sai e chega perto de você.</p>
  <div id="cU" class="maph">Carregando…</div>
  <div id="cRoute" class="via"></div>
  <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button type="button" id="cOf"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Oferecer</button><button type="button" id="cPe"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span>Pedir</button><button type="button" id="cProc"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>Atualizar</button></div>
@@ -264,7 +271,8 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
   <label class="chk"><input type="checkbox" id="cRep"> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Quero repetir esta carona em outros dias da semana (ex.: ida para a faculdade)</label>
   <div id="cRepBox" hidden><small class="maph" style="display:block;margin-bottom:6px">Marque os dias. Vale o mesmo horário e trajeto.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
-  <label class="chk" id="cNewRL" hidden><input type="checkbox" id="cNewR"> Trocar o trajeto pelo que está agora na aba Corrida</label>
+  <div id="cConf" class="conf" hidden></div>
+  <label class="chk" id="cNewRL" hidden><input type="checkbox" id="cNewR"> Trocar o trajeto pelo que está agora na aba Trajeto</label>
   <div class="row"><button class="go" id="cGo">Publicar</button><button type="button" class="sw" id="cFX">Cancelar</button></div>
  </form>
  <div id="cList"></div>
@@ -274,10 +282,10 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 33<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 34<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
- <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Corrida</button>
+ <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
  <button type="button" role="tab" data-tab="car" aria-selected="false"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Carona</button>
  <button type="button" role="tab" data-tab="acct" aria-selected="false"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Conta</button>
 </nav>
@@ -424,6 +432,8 @@ function others(){
  out.push({ic:svg('users'),bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
+let RMODE=null;
+const modesH=()=>'<div class="modes">'+[['app','car','Ir de aplicativo','Comparar preços'],['pedido','hand','Pedir carona','Quero uma carona'],['oferta','users','Oferecer carona','Tenho vagas no carro']].map(m=>'<button type="button" class="md'+(RMODE===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+svg(m[1])+'<b>'+m[2]+'</b><small>'+m[3]+'</small></button>').join('')+'</div>';
 function render(){
  const out=$('#out');if(!R){out.innerHTML='';return}
  const all=OPTS.map((o,i)=>({o,i,p:price(o,R.km,R.mn)})).sort((a,b)=>a.p.mid-b.p.mid);
@@ -437,7 +447,10 @@ function render(){
  const OT=others(),ot=OT.filter(x=>!x.car),moto=all.filter(r=>r.o.tp==='moto');
  const carH=[...all.filter(r=>r.o.tp==='carro').map(r=>({m:r.p.mid,h:row(r)})),...OT.filter(x=>x.car).map(x=>({m:x.mid,h:oth(x)}))].sort((a,b)=>a.m-b.m).map(x=>x.h).join('');
  const show=k=>filt==='todos'||filt===k;
- out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
+ const head=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
+ <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>`;
+ if(RMODE!=='app'){out.innerHTML=head+'<p class="qh">Como você quer ir?</p>'+modesH();return}
+ out.innerHTML=modesH()+`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
  <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>
  <div class="chips">${[['todos','Todos'],['carro',svg('car')+' Carro'],['moto',svg('moto')+' Moto'],['outros',svg('bus')+' Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
  ${show('carro')?'<div class="grp">Carro</div><div class="list">'+carH+'</div>':''}
@@ -464,6 +477,7 @@ if(location.hash==='#falhou')setTimeout(()=>toast('Esse modo não funcionou (o i
 function copyTxt(s){let ok=false;try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);ok=document.execCommand('copy');a.remove()}catch(_){}try{navigator.clipboard.writeText(s).catch(()=>{})}catch(_){}return ok}
 function showCopy(dest,nm){const t=$('#t');t.innerHTML='✅ <b>Destino copiado:</b> '+esc(dest)+'<br>No '+esc(nm||'inDrive')+', toque em <b>Para onde?</b>, segure o dedo no campo e toque em <b>Colar</b>.';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 $('#out').addEventListener('click',e=>{
+ const md=e.target.closest('[data-mode]');if(md){const m=md.dataset.mode;if(m==='app'){RMODE='app';render();$('#out').scrollIntoView({behavior:'smooth',block:'start'})}else{showTab('car');openForm(m)}return}
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
  if(t.dataset.go){e.preventDefault();showTab(t.dataset.go);carHome();return}
@@ -648,14 +662,14 @@ $('#f').addEventListener('submit',async e=>{
  try{
   const here=oTxt===HERE_TXT&&HERE;const g=await geo(oTxt,dTxt,here);if(here)g.o={endereco:(g.o&&g.o.endereco)||HERE_TXT,lat:here.lat,lng:here.lng};
   if(!(g.km>0))throw new Error('rota');
-  R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6};
+  R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6};RMODE=null;
   $('#km').value=R.km.toFixed(1);$('#mn').value=Math.round(R.mn);
   addRecent(g.d&&{txt:dTxt===(PIN.d&&PIN.d.txt)?dTxt:(g.d.endereco||dTxt),lat:g.d.lat,lng:g.d.lng});$('#rec').innerHTML='';
   showErr('');render();if(R.o&&R.o.lat&&R.d&&R.d.lat)showMap(R.o,R.d,DRAG);if(!DRAG)$('#out').scrollIntoView({behavior:'smooth',block:'start'});DRAG=false;
  }catch(err){
   $('#man').open=true;
   const m=err&&err.message;showErr(m==='rede'?'Sem conexão com o serviço de mapas ('+NETERR+'). Se abriu o arquivo pelo Drive ou por um app de arquivos, abra pelo link do site no Chrome. Ou informe km e minutos abaixo.':m==='origem'?'Não achei o endereço de origem. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':m==='destino'?'Não achei o endereço de destino. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':'Não consegui calcular a rota. Informe km e minutos abaixo.');
- }finally{b.disabled=false;b.textContent='Ver preços';DRAG=false}
+ }finally{b.disabled=false;b.textContent='Continuar';DRAG=false}
 });
 const last=store.get('vdq-last');if(last){$('#o').value=last.o||'';$('#d').value=last.d||''}
 // Pergunta "Quanto deu?" quando a pessoa volta do app
@@ -749,7 +763,19 @@ $('#cU').addEventListener('click',async e=>{
  if(e.target.closest('#cLogin'))doLogin();
  if(e.target.id==='cOut'){e.preventDefault();await window.FB.logout()}
 });
-let EDIT=null;const MINE={};
+let EDIT=null,CONF=false;const MINE={};
+function resetConf(){CONF=false;$('#cConf').hidden=true;$('#cGo').textContent=EDIT?'Revisar alterações':'Revisar dados'}
+// Antes de publicar, mostra um resumo para a pessoa confirmar
+function showConf(phone){
+ const nr=!EDIT||$('#cNewR').checked,m=EDIT&&MINE[EDIT];
+ const tr=nr?bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt):((m&&m.o&&m.o.bairro)||'?')+' → '+((m&&m.d&&m.d.bairro)||'?');
+ const days=$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[];
+ const L=[['Tipo',CKIND==='oferta'?'Oferecer carona':'Pedir carona'],['Trajeto',tr],['Quando',fmtWhen(new Date($('#cWhen').value).getTime())]];
+ if(CKIND==='oferta')L.push(['Vagas',String(Math.max(1,Math.min(6,+$('#cSeats').value||1)))]);
+ L.push(['WhatsApp',phone],['Repetir',days.length?daysTxt(days):'Não, só uma vez']);if($('#cNote').value.trim())L.push(['Observação',$('#cNote').value.trim().slice(0,280)]);
+ $('#cConf').innerHTML='<b class="h">Confira os dados antes de '+(EDIT?'salvar':'publicar')+':</b>'+L.map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'<small class="maph">Está tudo certo? Toque em Confirmar. Para corrigir, é só mudar o campo acima.</small>';
+ $('#cConf').hidden=false;CONF=true;$('#cGo').textContent=EDIT?'Confirmar alterações':'Confirmar e publicar';$('#cConf').scrollIntoView({behavior:'smooth',block:'center'});
+}
 const isoLocal=ms=>{const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 // Editar uma carona já publicada (só o dono)
 async function openEdit(x){
@@ -757,13 +783,13 @@ async function openEdit(x){
  EDIT=x.id;CKIND=x.kind;$('#cFT').textContent='Editar carona: '+(x.o&&x.o.bairro||'?')+' → '+(x.d&&x.d.bairro||'?');
  $('#cSeatsL').hidden=x.kind!=='oferta';$('#cSeats').value=x.seats||1;$('#cWhen').value=isoLocal(x.when);$('#cNote').value=x.note||'';
  const ds=x.days||[];for(const c of document.querySelectorAll('#cDays input'))c.checked=ds.includes(+c.value);$('#cRep').checked=ds.length>0;$('#cRepBox').hidden=!ds.length;
- $('#cNewR').checked=false;$('#cNewRL').hidden=!(R&&R.o&&R.o.lat&&R.d&&R.d.lat);$('#cGo').textContent='Salvar alterações';
+ $('#cNewR').checked=false;$('#cNewRL').hidden=!(R&&R.o&&R.o.lat&&R.d&&R.d.lat);resetConf();
  $('#cPhone').value=store.get('vdq-phone')||'';window.FB.contact(x.id).then(p=>{if(p&&EDIT===x.id)$('#cPhone').value=p}).catch(()=>{});
  $('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function openForm(kind){
  if(!needRoute()||!needGoogle())return;
- EDIT=null;$('#cNewRL').hidden=true;$('#cGo').textContent='Publicar';$('#cNote').value='';
+ EDIT=null;$('#cNewRL').hidden=true;resetConf();$('#cNote').value='';
  CKIND=kind;$('#cFT').textContent=(kind==='oferta'?'Oferecer carona: ':'Pedir carona: ')+bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt);
  $('#cSeatsL').hidden=kind!=='oferta';
  const d=new Date(Date.now()+30*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#cWhen').value=d.toISOString().slice(0,16);
@@ -771,18 +797,20 @@ function openForm(kind){
 }
 $('#cOf').onclick=()=>openForm('oferta');$('#cPe').onclick=()=>openForm('pedido');
 $('#cRep').onchange=()=>{$('#cRepBox').hidden=!$('#cRep').checked;if($('#cRep').checked){const d=new Date($('#cWhen').value);if(!isNaN(d)){const c=document.querySelector('#cDays input[value="'+d.getDay()+'"]');if(c)c.checked=true}}else for(const c of document.querySelectorAll('#cDays input'))c.checked=false};
+for(const ev of ['input','change'])$('#cForm').addEventListener(ev,()=>{if(CONF)resetConf()});
 $('#cFX').onclick=()=>{$('#cForm').hidden=true;EDIT=null;carHome(true)};
 $('#cForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!needGoogle())return;if((!EDIT||$('#cNewR').checked)&&!needRoute())return;
  const phone=$('#cPhone').value.trim();if(phone.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
  store.set('vdq-phone',phone);
+ if(!CONF){showConf(phone);return}
  const b=e.submitter||$('#cForm .go');b.disabled=true;
  try{
   if(EDIT){const days=$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[];const u={when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),days};
    if($('#cNewR').checked){u.o={lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)};u.d={lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)}}
-   await window.FB.updateRide(EDIT,u,phone);EDIT=null;$('#cForm').hidden=true;toast('Carona atualizada!');showMine();return}
+   await window.FB.updateRide(EDIT,u,phone);EDIT=null;resetConf();$('#cForm').hidden=true;toast('Carona atualizada!');showMine();return}
   await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
-  $('#cForm').hidden=true;toast($('#cRep').checked&&document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
+  resetConf();$('#cForm').hidden=true;toast($('#cRep').checked&&document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
 });
 function rideCard(x,extra){
@@ -907,7 +935,7 @@ function showTab(id){
  document.body.dataset.tab=id;
  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===id);
  for(const k of ['tabRide','car','acct'])$('#'+k).hidden=k!==id;
- if(id==='car')$('#cRoute').textContent=R&&R.o&&R.o.lat?'Trajeto: '+(bairroOf(R.o.endereco||R.oTxt)||R.oTxt)+' → '+(bairroOf(R.d.endereco||R.dTxt)||R.dTxt):'Primeiro escolha origem e destino na aba Corrida.';
+ if(id==='car')$('#cRoute').textContent=R&&R.o&&R.o.lat?'Trajeto: '+(bairroOf(R.o.endereco||R.oTxt)||R.oTxt)+' → '+(bairroOf(R.d.endereco||R.dTxt)||R.dTxt):'Primeiro escolha origem e destino na aba Trajeto.';
  if(id==='acct')acctUI();
  if(id==='car')carHome();
  const m=document.querySelector('main');if(innerWidth<900&&scrollY>m.offsetTop)scrollTo({top:m.offsetTop-10,behavior:'smooth'});
