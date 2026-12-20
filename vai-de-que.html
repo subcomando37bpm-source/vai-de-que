@@ -248,7 +248,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 24<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 25<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -883,13 +883,23 @@ $('#aBox').addEventListener('submit',async e=>{
 const W=$('#welcome');
 function welcome(step){W.classList.add('on');$('#w1').hidden=step!==1;$('#w2').hidden=step!==2}
 function closeWelcome(){W.classList.remove('on')}
+// Navegador dentro de outro app (WhatsApp, Instagram, Facebook...) não deixa entrar com Google: abrir no Chrome
+const inApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
+const chromeUrl='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+function loginHelp(code){
+ const m=code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'?'A janela do Google foi fechada antes de terminar. Toque de novo e escolha sua conta.'
+  :(inApp||code==='redirect-sem-usuario'||code==='auth/web-storage-unsupported')?'Este navegador não deixou o Google concluir o login.':'Não deu para entrar ('+code+'). Tente de novo.';
+ $('#wMsg').dataset.keep='1';$('#wMsg').innerHTML=esc(m)+(android&&(inApp||code==='redirect-sem-usuario')?' <a href="'+esc(chromeUrl)+'" style="color:var(--acc);font-weight:700">Abrir no Chrome</a>':'');
+}
+window.addEventListener('fb-login-fail',e=>{welcome(1);loginHelp(e.detail)});
 async function doLogin(){
  const F=window.FB;if(!F){toast('Carregando, tente de novo em instantes.');return}
- $('#wMsg').textContent='Abrindo o Google…';
- try{await F.login()}catch(err){$('#wMsg').textContent='Não deu para entrar ('+(err.code||err.message)+'). Tente de novo.';toast('Não consegui entrar.')}
+ delete $('#wMsg').dataset.keep;$('#wMsg').textContent='Abrindo o Google…';
+ try{await F.login()}catch(err){loginHelp(err.code||err.message)}
 }
 $('#wG').onclick=doLogin;
 $('#wG').disabled=false;$('#wMsg').textContent='Usamos sua conta Google: sem senha nova para decorar.';
+if(inApp&&android){$('#wMsg').dataset.keep='1';$('#wMsg').innerHTML='Para entrar com Google, abra o site no Chrome: <a href="'+esc(chromeUrl)+'" style="color:var(--acc);font-weight:700">Abrir no Chrome</a>'}
 $('#wSkip').onclick=()=>{try{sessionStorage.setItem('vdq-skip','1')}catch(_){}closeWelcome()};
 // Validações grátis: CPF pelos dígitos verificadores, nome completo, celular brasileiro
 function cpfOk(v){const c=String(v).replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;const d=k=>{let s=0;for(let i=0;i<k;i++)s+=+c[i]*(k+1-i);const r=(s*10)%11;return r===10?0:r};return d(9)===+c[9]&&d(10)===+c[10]}
@@ -927,7 +937,7 @@ function checkWelcome(){
   return;
  }
  $('#hi').textContent='Olá!';
- $('#wG').disabled=!F;$('#wMsg').textContent=F?'Usamos sua conta Google: sem senha nova para decorar.':'Carregando…';
+ $('#wG').disabled=!F;if(!$('#wMsg').dataset.keep)$('#wMsg').textContent=F?'Usamos sua conta Google: sem senha nova para decorar.':'Carregando…';
  if(!skip)welcome(1);
 }
 if(!store.get('vdq-g')&&!(()=>{try{return sessionStorage.getItem('vdq-skip')}catch(_){return null}})())welcome(1);
@@ -949,7 +959,7 @@ try{
  const ride=id=>S.doc(db,'rides',id);
  window.FB={
   authReady:()=>ready,user:()=>user,isGoogle:()=>!!(user&&!user.isAnonymous),
-  async login(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
+  async login(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(auth,p)}catch(e){const c=e.code||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{sessionStorage.setItem('vdq-redir',String(Date.now()))}catch(_){}await A.signInWithRedirect(auth,p)}else throw e}},
   async logout(){await A.signOut(auth)},
   async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
   async saveObs(o){if(!user)throw new Error('sem-login');await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
@@ -983,6 +993,7 @@ try{
   async chatBlock(cid,on){await S.updateDoc(S.doc(db,'chats',cid),{blocked:on?user.uid:''})},
   async report(target,rideId,reason){await S.addDoc(S.collection(db,'reports'),{by:user.uid,target,ride:rideId,reason,created:S.serverTimestamp()})}
  };
+ A.getRedirectResult(auth).then(r=>{let t=0;try{t=+sessionStorage.getItem('vdq-redir')||0;sessionStorage.removeItem('vdq-redir')}catch(_){}if(t&&!r)window.dispatchEvent(new CustomEvent('fb-login-fail',{detail:'redirect-sem-usuario'}))}).catch(e=>window.dispatchEvent(new CustomEvent('fb-login-fail',{detail:e.code||e.message})));
  A.onAuthStateChanged(auth,u=>{user=u;ready=true;if(!u)A.signInAnonymously(auth).catch(()=>{});window.dispatchEvent(new Event('fb-auth'))});
  window.dispatchEvent(new Event('fb-ready'));
 }catch(e){console.warn('Firebase indisponível',e);const u=document.getElementById('cU');if(u)u.textContent='Carona indisponível agora (sem conexão com o servidor).';const m=document.getElementById('wMsg');if(m)m.textContent='Cadastro indisponível agora. Você pode ver os preços mesmo assim.'}
