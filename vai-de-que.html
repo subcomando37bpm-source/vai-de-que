@@ -257,7 +257,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 30<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 31<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -701,10 +701,11 @@ function normRide(x,day){
  if(!(x.days&&x.days.length)){x.rot=false;return x}
  const b=new Date(x.when0||x.when);x.when0=x.when0||x.when;x.rot=true;
  const base=day?new Date(day):new Date();base.setHours(b.getHours(),b.getMinutes(),0,0);
- for(let i=0;i<8;i++){const t=new Date(base);t.setDate(base.getDate()+i);if(x.days.includes(t.getDay())&&(day||t.getTime()>Date.now()-2*3600e3)){x.when=t.getTime();return x}}
+ for(let i=0;i<8;i++){const t=new Date(base);t.setDate(base.getDate()+i);if(x.days.includes(t.getDay())&&(day||t.getTime()>Date.now()-10*60e3)){x.when=t.getTime();return x}}
  return x;
 }
-function rideLive(r){if(!r||r.status!=='aberta')return false;if(r.days&&r.days.length)return true;return r.when>Date.now()-6*3600e3}
+// Oferta/pedido some 10 min depois do horário de saída (rotina: volta na próxima data)
+function rideLive(r){if(!r||r.status!=='aberta')return false;if(r.days&&r.days.length)return true;return r.when>Date.now()-10*60e3}
 function onDay(x,day){if(!day)return true;const d=new Date(day);if(x.rot)return x.days.includes(d.getDay());const w=new Date(x.when);return w.toDateString()===d.toDateString()}
 (function(){const sel=$('#cDay'),o=['<option value="">Qualquer dia</option>'];for(let i=0;i<7;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);o.push('<option value="'+d.getTime()+'">'+(i===0?'Hoje':i===1?'Amanhã':DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1))+'</option>')}sel.innerHTML=o.join('');sel.onchange=()=>carHome()})();
 const fmtWhen=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -759,7 +760,7 @@ async function searchRides(){
  $('#cForm').hidden=true;$('#cList').innerHTML='<p class="maph">Procurando…</p>';
  const rad=+$('#cRad').value,me=F.user().uid,bl=blocked(),now=Date.now();
  try{
-  let L=(await F.listRides(R.o.lat,R.o.lng)).map(x=>normRide(x)).filter(x=>x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
+  let L=(await F.listRides(R.o.lat,R.o.lng)).map(x=>normRide(x)).filter(x=>x.status==='aberta'&&x.when>now-10*60e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
   L.forEach(x=>{x.dO=hav(R.o,x.o);x.dD=hav(R.d,x.d)});L=L.filter(x=>x.dO<=rad&&x.dD<=rad).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD));
   if(!L.length){$('#cList').innerHTML='<p class="empty">Ninguém por perto nesse trajeto ainda. Que tal oferecer ou pedir uma carona? Quem buscar depois vai te encontrar.</p>';return}
   $('#cList').innerHTML=L.map(x=>{
@@ -792,13 +793,13 @@ async function carHome(quiet){
   if(RL.length)parts.push('<div class="sec talk"><h2 class="ch">💬 Conversas das caronas'+(n2?' <span class="tag p">'+n2+' nova(s)</span>':'')+'</h2><p class="maph">Valem só enquanto a carona existe. Se a pessoa for aceita, vira caroneiro e a conversa continua.</p>'+RL.slice(0,8).map(c=>cvB(c,false)).join('')+'</div>');
   if(PL.length)parts.push('<div class="sec pals"><h2 class="ch">👥 Meus caroneiros'+(n1?' <span class="tag p">'+n1+' nova(s)</span>':'')+'</h2><p class="maph">Pessoas com quem você já combinou carona. Podem conversar a qualquer hora.</p>'+PL.slice(0,12).map(c=>cvB(c,true)).join('')+'</div>')}
  const day=+$('#cDay').value||0;
- let acc=[];try{acc=(await F.myAccepted()).map(x=>normRide(x)).filter(x=>x.uid!==me&&x.when>now-6*3600e3)}catch(e){}
+ let acc=[];try{acc=(await F.myAccepted()).map(x=>normRide(x)).filter(x=>x.uid!==me&&x.when>now-10*60e3)}catch(e){}
  alert+=acc.length;
  if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">✅ Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
- if(F.isGoogle()){let L=[];try{L=(await F.myRides()).map(x=>normRide(x)).filter(x=>x.when>now-6*3600e3).sort((a,b)=>a.when-b.when)}catch(e){}
+ if(F.isGoogle()){let L=[];try{L=(await F.myRides()).map(x=>normRide(x)).filter(x=>x.when>now-10*60e3).sort((a,b)=>a.when-b.when)}catch(e){}
   if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<div class="sec mine"><h2 class="ch">📋 Minhas caronas</h2><p class="maph">Publicadas por você. Só você vê os pedidos e os botões daqui.</p>'+h.join('')+'</div>')}}
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
- let C=[];try{C=(await F.listRides(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
+ let C=[];try{C=(await F.listRides(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.status==='aberta'&&x.when>now-10*60e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
  const rad=+$('#cRad').value;
  C.forEach(x=>{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=x.dD!=null&&x.dO<=rad&&x.dD<=rad});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
