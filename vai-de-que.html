@@ -71,6 +71,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .ask p{margin:0 0 8px;font-weight:600}
 .ask input{width:120px;font:inherit;font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .lrn{font-size:12px;color:var(--mut);display:block}
+#map{height:320px;border-radius:12px;margin-top:10px;position:relative;z-index:0}
+.maph{font-size:13px;color:var(--mut);margin-top:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -83,14 +85,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 <form class="box" id="f">
   <label class="fld"><i></i><input id="o" placeholder="De onde? Ex.: Rua Artur Machado, 100, Uberaba" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização">📍 Aqui</button></label>
   <label class="fld"><i class="d"></i><input id="d" placeholder="Para onde? Ex.: Shopping Uberaba" autocomplete="off" required></label>
-  <div class="row"><button type="button" class="sw" id="sw" aria-label="Inverter origem e destino">⇅</button><button class="go" id="go">Comparar preços</button></div>
+  <div class="row"><button type="button" class="sw" id="sw" aria-label="Inverter origem e destino">⇅</button><button type="button" class="sw" style="width:auto" id="mapb">🗺️ Mapa</button><button class="go" id="go">Comparar preços</button></div>
   <details class="man" id="man"><summary>Ajustar distância e tempo manualmente</summary>
     <div class="row"><label>km <input id="km" type="number" min="0.5" step="0.1" inputmode="decimal"></label><label>min <input id="mn" type="number" min="1" step="1" inputmode="numeric"></label><button type="button" class="sw" style="width:auto" id="ap">Aplicar</button></div>
   </details>
+  <div id="mapw" hidden><div id="map"></div><div class="maph">Arraste o alfinete 🔵 (origem) ou 🔴 (destino) para o lugar certo. Tocar no mapa leva o 🔴 destino até ali.</div></div>
   <div class="err" id="err" hidden></div>
 </form>
 <div id="out"></div>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 6</small></p>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas calculadas pela distância e pelo tempo da rota com tarifas médias de cada categoria. Uber, 99 e inDrive não liberam preço em tempo real para outros apps, por isso o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado: o valor mostrado é uma oferta sugerida. As estimativas se ajustam sozinhas com os preços reais que você informa (ficam salvos só neste celular). <small>Versão 7</small></p>
 </main>
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="box">
   <h2 id="shT"></h2><p id="shP" style="margin:0;color:var(--mut)"></p>
@@ -254,12 +257,46 @@ async function reverse(h){
  try{return nomShort(await jget('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=pt-BR&lat='+h.lat+'&lon='+h.lng))}catch(e){}
  return'';
 }
+// Mapa com alfinetes arrastáveis (Leaflet + OpenStreetMap)
+const PIN={o:null,d:null};let MAP=null,MK={},DRAG=false;
+const pinOf=k=>PIN[k]&&$('#'+k).value.trim()===PIN[k].txt?{endereco:PIN[k].txt,lat:PIN[k].lat,lng:PIN[k].lng}:null;
+function loadLeaflet(){
+ if(window.L)return Promise.resolve();
+ return new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+}
+const pinIcon=c=>L.divIcon({className:'',html:'<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:'+c+';transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px #0006"></div>',iconSize:[28,28],iconAnchor:[14,30]});
+async function showMap(o,d,keepView){
+ try{await loadLeaflet()}catch(e){showErr('Não consegui carregar o mapa. Confira a internet.');return}
+ $('#mapw').hidden=false;
+ if(!MAP){
+  MAP=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
+  for(const k of ['o','d']){MK[k]=L.marker([o.lat,o.lng],{draggable:true,autoPan:true,icon:pinIcon(k==='o'?'#2346d8':'#ff5a36')}).addTo(MAP);MK[k].on('dragend',()=>movePin(k,MK[k].getLatLng()))}
+  MAP.on('click',e=>{MK.d.setLatLng(e.latlng);movePin('d',e.latlng)});
+  keepView=false;
+ }
+ MK.o.setLatLng([o.lat,o.lng]);MK.d.setLatLng([d.lat,d.lng]);
+ setTimeout(()=>{MAP.invalidateSize();if(!keepView)MAP.fitBounds(L.latLngBounds([[o.lat,o.lng],[d.lat,d.lng]]).pad(.3))},60);
+}
+async function movePin(k,ll){
+ const p={lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6)};
+ $('#'+k).value='…';
+ const txt=(await reverse(p))||('Ponto no mapa '+p.lat.toFixed(4)+', '+p.lng.toFixed(4));
+ PIN[k]=Object.assign(p,{txt});$('#'+k).value=txt;if(k==='o')HERE=null;
+ if($('#o').value.trim()&&$('#d').value.trim()&&$('#o').value!=='…'&&$('#d').value!=='…'){DRAG=true;$('#f').requestSubmit()}
+}
+$('#mapb').onclick=()=>{
+ if(R&&R.o&&R.o.lat&&R.d&&R.d.lat){showMap(R.o,R.d);return}
+ const c=PIN.o||HERE||{lat:-19.7472,lng:-47.9381};
+ const dd=PIN.d||{lat:c.lat+.008,lng:c.lng+.008};
+ showMap(c,dd);toast('Arraste os alfinetes ou toque no mapa para marcar o destino.');
+};
 async function geo(oTxt,dTxt,here){
  NETERR='';let o;
  if(here)o={endereco:(await reverse(here))||HERE_TXT,lat:here.lat,lng:here.lng};
- else o=await search(oTxt,HERE);
+ else o=pinOf('o')||await search(oTxt,HERE);
  if(!o)throw new Error(NETERR?'rede':'origem');
- const d=await search(dTxt,o);if(!d)throw new Error(NETERR?'rede':'destino');
+ const d=pinOf('d')||await search(dTxt,o);if(!d)throw new Error(NETERR?'rede':'destino');
  let km=null,mn=null;
  try{const r=await jget('https://router.project-osrm.org/route/v1/driving/'+o.lng+','+o.lat+';'+d.lng+','+d.lat+'?overview=false');if(r.routes&&r.routes[0]){km=r.routes[0].distance/1000;mn=r.routes[0].duration/60*1.35}}catch(e){}
  if(!km){const R2=Math.PI/180,dl=(d.lat-o.lat)*R2,dg=(d.lng-o.lng)*R2,h=Math.sin(dl/2)**2+Math.cos(o.lat*R2)*Math.cos(d.lat*R2)*Math.sin(dg/2)**2;km=12742*Math.asin(Math.sqrt(h))*1.3;mn=km*2.6}
@@ -275,11 +312,11 @@ $('#f').addEventListener('submit',async e=>{
   if(!(g.km>0))throw new Error('rota');
   R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6};
   $('#km').value=R.km.toFixed(1);$('#mn').value=Math.round(R.mn);
-  render();$('#out').scrollIntoView({behavior:'smooth',block:'start'});
+  render();if(R.o&&R.o.lat&&R.d&&R.d.lat)showMap(R.o,R.d,DRAG);if(!DRAG)$('#out').scrollIntoView({behavior:'smooth',block:'start'});DRAG=false;
  }catch(err){
   $('#man').open=true;
   const m=err&&err.message;showErr(m==='rede'?'Sem conexão com o serviço de mapas ('+NETERR+'). Se abriu o arquivo pelo Drive ou por um app de arquivos, abra pelo link do site no Chrome. Ou informe km e minutos abaixo.':m==='origem'?'Não achei o endereço de origem. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':m==='destino'?'Não achei o endereço de destino. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':'Não consegui calcular a rota. Informe km e minutos abaixo.');
- }finally{b.disabled=false;b.textContent='Comparar preços'}
+ }finally{b.disabled=false;b.textContent='Comparar preços';DRAG=false}
 });
 const last=store.get('vdq-last');if(last){$('#o').value=last.o||'';$('#d').value=last.d||''}
 // Pergunta "Quanto deu?" quando a pessoa volta do app
