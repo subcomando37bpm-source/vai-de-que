@@ -122,6 +122,14 @@ body.srchm .sbar{display:flex}}
 .rc small{color:var(--mut)}
 .rc .row .sw,.rc .row .go{min-height:42px;font-size:15px}
 .wa{background:#25d366;color:#fff}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days label{display:block!important;font-weight:600}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{display:inline-block;min-width:44px;text-align:center;padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.days input:checked+span{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stars{display:flex;gap:4px;margin:6px 0}.stars button{font-size:30px;line-height:1;background:none;border:0;padding:2px;color:#d0d4dc;cursor:pointer;min-height:auto}
+.stars button.on{color:#f2b705}
+.rt{display:inline-block;font-size:12px;color:#8a6d00;background:#fff4cc;border-radius:8px;padding:1px 7px;margin-left:4px;font-weight:600}
+.rot{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:8px;padding:2px 8px;width:max-content}
 .sec{border-radius:18px;padding:2px 10px 10px;margin-top:14px}
 .sec>.ch{margin:12px 2px 4px}
 .sec.mine{background:var(--acc2)}.sec.mine>.rc{background:#fff;border-color:#c9b5f5;border-left:5px solid var(--acc)}
@@ -223,9 +231,11 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <div id="cRoute" class="via"></div>
  <div class="seg" style="grid-template-columns:repeat(3,1fr)"><button type="button" id="cOf"><span>🚗</span>Oferecer</button><button type="button" id="cPe"><span>🙋</span>Pedir</button><button type="button" id="cProc"><span>🔄</span>Atualizar</button></div>
  <div class="mrow">Distância máxima da origem e do destino: <select id="cRad"><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option><option value="10">10 km</option></select></div>
+ <div class="mrow">Dia: <select id="cDay"></select></div>
  <form class="cf" id="cForm" hidden>
   <b id="cFT"></b>
   <label>Quando <input type="datetime-local" id="cWhen" required></label>
+  <div><b style="font-size:14px">🔁 Repetir toda semana (carona de rotina)</b><small class="maph" style="display:block">Ex.: faculdade de segunda a sexta. Marque os dias; vale o horário escolhido acima.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
   <label id="cSeatsL">Vagas <input type="number" id="cSeats" min="1" max="6" value="3"></label>
   <label>Seu WhatsApp (só aparece para quem você aceitar) <input type="tel" id="cPhone" placeholder="(34) 99999-9999" required></label>
   <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
@@ -238,7 +248,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 22 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 23 · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -278,7 +288,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <div class="row"><button type="button" class="sw" style="width:auto" id="shX">Voltar</button><a class="btn go" id="shA" href="#">Abrir app</a></div>
   <p id="shF" hidden style="font-size:14px;color:var(--mut);margin:12px 0 0">Não abriu? Se o app não estiver instalado, <a id="shS" href="#" target="_blank" rel="noopener" style="color:var(--blue)">baixe na loja</a>.</p>
 </div></div>
-<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
+<div class="ask" id="ask" role="dialog" aria-label="Preço real da corrida"><p id="askT">Quanto deu no app?</p><div><b id="askS" style="font-size:14px">Que nota você dá?</b><div class="stars" id="stars"><button type="button" data-s="1" aria-label="1 estrela">★</button><button type="button" data-s="2" aria-label="2 estrelas">★</button><button type="button" data-s="3" aria-label="3 estrelas">★</button><button type="button" data-s="4" aria-label="4 estrelas">★</button><button type="button" data-s="5" aria-label="5 estrelas">★</button></div></div><form class="row" id="askF"><label>R$ <input id="askV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button class="go" style="flex:none">Salvar</button><button type="button" class="sw" style="width:auto" id="askX">Pular</button></form><small>👥 Seu valor vai para a base de preços de <b>todos os usuários</b> e deixa as estimativas mais certas para todo mundo. Não enviamos seu endereço, só a região.</small></div>
 <div class="chat" id="chat" role="dialog" aria-modal="true" aria-label="Conversa da carona"><header><button type="button" class="sw" id="chX" aria-label="Voltar">←</button><b id="chN">Conversa</b><button type="button" class="sw" id="chB">Bloquear</button><button type="button" class="sw" id="chR">Denunciar</button></header><p class="tip" id="chT">🔒 Só vocês dois veem esta conversa. Combine local e horário em lugar público; não envie documentos nem senhas.</p><div class="msgs" id="chM"></div><form id="chF"><input id="chI" maxlength="500" autocomplete="off" placeholder="Escreva uma mensagem"><button class="go" style="flex:none">Enviar</button></form></div>
 <div class="toast" id="t"></div>
 <script>
@@ -391,9 +401,9 @@ function render(){
  const gm='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(R.o&&R.o.endereco||R.oTxt)+'&destination='+encodeURIComponent(R.d&&R.d.endereco||R.dTxt);
  const row=r=>{const a=APPS[r.o.app];return`<a class="tk${r.i===cheapest?' best':''}" href="${esc(linkFor(r.o)||'#')}" data-direct="1" ${android||r.o.app!=='uber'?'':'target="_blank" rel="noopener"'} data-app="${r.o.app}" data-nm="${esc(r.o.nm)}" data-raw="${r.p.raw.toFixed(2)}" data-est="${r.p.mid.toFixed(2)}">
   <span class="lg" style="background:${a.c};color:${a.ink||'#fff'}">${a.l}<em>${r.o.tp==='moto'?'🏍️':'🚗'}</em></span>
-  <span><h3>${esc(r.o.nm)}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">✓ Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
+  <span><h3>${esc(r.o.nm)}${rateTag(rateOf(r.o.app,r.o.nm))}</h3><small>${esc(r.o.eta)}</small>${r.i===cheapest?'<span class="tag c">Mais barato</span>':''}${r.o.app==='indrive'?'<span class="tag">Negociável</span>':''}${r.p.n?'<span class="lrn">✓ Ajustado com '+r.p.n+' preço'+(r.p.n>1?'s':'')+' real'+(r.p.n>1?'is':'')+'</span>':''}</span>
   <span class="pr"><b>${brl(r.p.mid)}</b><small>${brl(r.p.lo)} a ${brl(r.p.hi)}</small></span></a>`};
- const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''}${x.est?' data-raw="'+x.raw.toFixed(2)+'" data-est="'+x.est.toFixed(2)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}${x.est?(x.n?'<span class="lrn">✓ Ajustado com '+x.n+' preço'+(x.n>1?'s':'')+' real'+(x.n>1?'is':'')+'</span>':'<span class="tag">Preço aproximado</span>'):''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
+ const oth=x=>`<a class="tk"${x.cp?' data-cp="'+esc(x.cp)+'"':''}${x.est?' data-raw="'+x.raw.toFixed(2)+'" data-est="'+x.est.toFixed(2)+'"':''} ${x.go?'href="#" data-go="'+x.go+'"':'href="'+esc(x.href)+'"'+(x.same?'':' target="_blank" rel="noopener"')}><span class="lg" style="background:${x.bg};color:${x.ink||'#fff'};font-size:24px">${x.ic}</span><span><h3>${esc(x.nm)}${x.est?rateTag(rateOf('local',x.nm)):''}</h3><small>${esc(x.sub)}</small>${x.cheap?'<span class="tag c">Sem custo</span>':''}${x.est?(x.n?'<span class="lrn">✓ Ajustado com '+x.n+' preço'+(x.n>1?'s':'')+' real'+(x.n>1?'is':'')+'</span>':'<span class="tag">Preço aproximado</span>'):''}</span><span class="pr"><b>${esc(x.price)}</b>${x.small?'<small>'+esc(x.small)+'</small>':''}</span></a>`;
  const car=all.filter(r=>r.o.tp==='carro'),moto=all.filter(r=>r.o.tp==='moto'),ot=others();
  const show=k=>filt==='todos'||filt===k;
  out.innerHTML=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
@@ -622,16 +632,22 @@ function maybeAsk(){
  if(age>3*3600e3){store.set('vdq-pend',null);return}
  if(age<8000||document.hidden)return;
  $('#askT').textContent='💬 Ajude a comunidade: quanto deu o '+p.nm+'? (estimamos '+brl(p.est)+')';
- $('#askV').value='';$('#ask').classList.add('on');
+ $('#askV').value='';STARS=0;paintStars();$('#askS').textContent='⭐ Que nota você dá para o '+p.nm+'?';$('#ask').classList.add('on');
 }
+let STARS=0;
+function paintStars(){for(const b of document.querySelectorAll('#stars button'))b.classList.toggle('on',+b.dataset.s<=STARS)}
+$('#stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;STARS=+b.dataset.s;paintStars()});
 function closeAsk(){$('#ask').classList.remove('on');store.set('vdq-pend',null)}
 $('#askX').onclick=closeAsk;
 $('#askF').addEventListener('submit',e=>{
  e.preventDefault();const p=store.get('vdq-pend');
  const v=parseFloat(String($('#askV').value).replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
- if(!p||!(v>1&&v<2000)){$('#askV').focus();return}
- const obs=store.get(OBS_KEY)||[];obs.push(Object.assign({},p,{real:v}));store.set(OBS_KEY,obs.slice(-300));
- closeAsk();sendObs(Object.assign({},p,{real:v}));if(R)render();
+ if(!p)return;const hasV=v>1&&v<2000;
+ if(!hasV&&!STARS){toast('Informe quanto deu ou toque nas estrelas.');$('#askV').focus();return}
+ if(STARS)sendRate({nm:p.nm,app:p.app,stars:STARS,lat:p.lat,lng:p.lng});
+ if(hasV){const obs=store.get(OBS_KEY)||[];obs.push(Object.assign({},p,{real:v}));store.set(OBS_KEY,obs.slice(-300));sendObs(Object.assign({},p,{real:v}))}
+ else toast('Obrigado pela nota!');
+ closeAsk();if(R)render();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(maybeAsk,600)});
 window.addEventListener('pageshow',()=>setTimeout(maybeAsk,600));
@@ -647,14 +663,34 @@ async function sendObs(o){
  store.set(OQ,left);
  if(o)toast(left.length?'Salvo neste celular. O envio para a base de todos falhou, vou tentar de novo depois.':'Obrigado! Seu preço entrou na base de todos os usuários.');
 }
+// Notas (estrelas) dos apps: guardadas na base de todos, média aparece nos cards
+const RQ='vdq-rateq';let RATES=[];
+async function sendRate(r){const q=store.get(RQ)||[];if(r)q.push(r);store.set(RQ,q.slice(-50));const F=window.FB;if(!F||!F.user())return;const left=[];for(const x of store.get(RQ)||[]){try{await F.saveRate(x)}catch(e){left.push(x)}}store.set(RQ,left)}
+const rateKey=(app,nm)=>app==='local'?'local:'+nm:app;
+function rateOf(app,nm){const k=rateKey(app,nm),L=RATES.filter(x=>rateKey(x.app,x.nm)===k);if(!L.length)return null;return{avg:L.reduce((a,x)=>a+x.stars,0)/L.length,n:L.length}}
+const rateTag=r=>r?'<span class="rt">★ '+r.avg.toFixed(1).replace('.',',')+' ('+r.n+')</span>':'';
 async function loadShared(){
  const F=window.FB;if(!F||!F.user())return;
  const c=HERE||(R&&R.o&&R.o.lat?R.o:null)||{lat:-19.7472,lng:-47.9381};
  try{const me=F.user().uid;SHARED=(await F.loadObs(c.lat,c.lng)).filter(x=>x.uid!==me);if(R)render()}catch(e){}
+ try{RATES=await F.loadRates(c.lat,c.lng);if(R)render()}catch(e){}
+ if((store.get(RQ)||[]).length)sendRate();
 }
 // ===== Carona =====
 const hav0=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const fmtKm=k=>k.toFixed(1).replace('.',',')+' km';
+const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const daysTxt=d=>{const s=[...d].map(Number).sort((a,b)=>((a+6)%7)-((b+6)%7));const k=s.join();return k==='1,2,3,4,5'?'Seg a Sex':k==='1,2,3,4,5,6'?'Seg a Sáb':k==='1,2,3,4,5,6,0'?'Todos os dias':s.map(x=>DN[x]).join(', ')};
+// Carona de rotina: calcula a próxima vez (ou a vez no dia escolhido) a partir do horário salvo
+function normRide(x,day){
+ if(!(x.days&&x.days.length)){x.rot=false;return x}
+ const b=new Date(x.when0||x.when);x.when0=x.when0||x.when;x.rot=true;
+ const base=day?new Date(day):new Date();base.setHours(b.getHours(),b.getMinutes(),0,0);
+ for(let i=0;i<8;i++){const t=new Date(base);t.setDate(base.getDate()+i);if(x.days.includes(t.getDay())&&(day||t.getTime()>Date.now()-2*3600e3)){x.when=t.getTime();return x}}
+ return x;
+}
+function onDay(x,day){if(!day)return true;const d=new Date(day);if(x.rot)return x.days.includes(d.getDay());const w=new Date(x.when);return w.toDateString()===d.toDateString()}
+(function(){const sel=$('#cDay'),o=['<option value="">Qualquer dia</option>'];for(let i=0;i<7;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);o.push('<option value="'+d.getTime()+'">'+(i===0?'Hoje':i===1?'Amanhã':DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1))+'</option>')}sel.innerHTML=o.join('');sel.onchange=()=>carHome()})();
 const fmtWhen=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const approx=x=>Math.round(x*200)/200;
 const bairroOf=t=>{const p=String(t||'').split(' - ').map(x=>x.trim()).filter(Boolean);return p.length>=3?p[p.length-2]:p.length===2?p[1]:(p[0]||'')};
@@ -681,7 +717,7 @@ function openForm(kind){
  CKIND=kind;$('#cFT').textContent=(kind==='oferta'?'Oferecer carona: ':'Pedir carona: ')+bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt);
  $('#cSeatsL').hidden=kind!=='oferta';
  const d=new Date(Date.now()+30*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#cWhen').value=d.toISOString().slice(0,16);
- $('#cPhone').value=store.get('vdq-phone')||'';$('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
+ $('#cPhone').value=store.get('vdq-phone')||'';for(const c of document.querySelectorAll('#cDays input'))c.checked=false;$('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('#cOf').onclick=()=>openForm('oferta');$('#cPe').onclick=()=>openForm('pedido');
 $('#cFX').onclick=()=>{$('#cForm').hidden=true};
@@ -691,14 +727,14 @@ $('#cForm').addEventListener('submit',async e=>{
  store.set('vdq-phone',phone);
  const b=e.submitter||$('#cForm .go');b.disabled=true;
  try{
-  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone});
-  $('#cForm').hidden=true;toast('Publicado! Já aparece para quem está na cidade.');showMine();
+  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value)});
+  $('#cForm').hidden=true;toast(document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
 });
 function rideCard(x,extra){
  const k=x.kind==='oferta'?'🚗 Oferece carona':'🙋 Pede carona';
  return '<div class="rc" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
-  +'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+fmtWhen(x.when)+(x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
+  +(x.rot?'<span class="rot">🔁 Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
   +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+'</div>';
 }
 async function searchRides(){
@@ -706,7 +742,7 @@ async function searchRides(){
  $('#cForm').hidden=true;$('#cList').innerHTML='<p class="maph">Procurando…</p>';
  const rad=+$('#cRad').value,me=F.user().uid,bl=blocked(),now=Date.now();
  try{
-  let L=(await F.listRides(R.o.lat,R.o.lng)).filter(x=>x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
+  let L=(await F.listRides(R.o.lat,R.o.lng)).map(x=>normRide(x)).filter(x=>x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
   L.forEach(x=>{x.dO=hav(R.o,x.o);x.dD=hav(R.d,x.d)});L=L.filter(x=>x.dO<=rad&&x.dD<=rad).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD));
   if(!L.length){$('#cList').innerHTML='<p class="empty">Ninguém por perto nesse trajeto ainda. Que tal oferecer ou pedir uma carona? Quem buscar depois vai te encontrar.</p>';return}
   $('#cList').innerHTML=L.map(x=>{
@@ -731,17 +767,18 @@ async function carHome(quiet){
  if(F.isGoogle()){let K=[];try{K=(await F.myChats()).filter(c=>!bl.includes(c.users.find(u=>u!==me)))}catch(e){}
   K.sort((a,b)=>b.lastTs-a.lastTs);const nw=K.filter(c=>c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0)).length;alert+=nw;
   if(K.length)parts.push('<div class="sec talk"><h2 class="ch">💬 Conversas'+(nw?' <span class="tag p">'+nw+' nova(s)</span>':'')+'</h2>'+K.slice(0,8).map(c=>{const o=c.users.find(u=>u!==me),n=(c.names||{})[o]||'Usuário',un=c.lastFrom&&c.lastFrom!==me&&c.lastTs>((c.seen||{})[me]||0);return '<button type="button" class="cv" data-cid="'+esc(c.id)+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+esc(c.last?(c.lastFrom===me?'Você: ':'')+c.last:'Conversa iniciada')+'</small></span>'+(un?'<b class="nw">nova</b>':'')+'</button>'}).join('')+'</div>')}
- let acc=[];try{acc=(await F.myAccepted()).filter(x=>x.uid!==me&&x.when>now-6*3600e3)}catch(e){}
+ const day=+$('#cDay').value||0;
+ let acc=[];try{acc=(await F.myAccepted()).map(x=>normRide(x)).filter(x=>x.uid!==me&&x.when>now-6*3600e3)}catch(e){}
  alert+=acc.length;
  if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">✅ Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
- if(F.isGoogle()){let L=[];try{L=(await F.myRides()).filter(x=>x.when>now-6*3600e3).sort((a,b)=>a.when-b.when)}catch(e){}
+ if(F.isGoogle()){let L=[];try{L=(await F.myRides()).map(x=>normRide(x)).filter(x=>x.when>now-6*3600e3).sort((a,b)=>a.when-b.when)}catch(e){}
   if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<div class="sec mine"><h2 class="ch">📋 Minhas caronas</h2><p class="maph">Publicadas por você. Só você vê os pedidos e os botões daqui.</p>'+h.join('')+'</div>')}}
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
- let C=[];try{C=(await F.listRides(c.lat,c.lng)).filter(x=>x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
+ let C=[];try{C=(await F.listRides(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.status==='aberta'&&x.when>now-2*3600e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
  const rad=+$('#cRad').value;
  C.forEach(x=>{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=x.dD!=null&&x.dO<=rad&&x.dD<=rad});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
- parts.push('<div class="sec city"><h2 class="ch">📍 Na sua cidade agora'+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
+ parts.push('<div class="sec city"><h2 class="ch">📍 '+(day?'Caronas para '+$('#cDay').selectedOptions[0].textContent.toLowerCase():'Na sua cidade agora')+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
  if(!document.querySelector('#cList .cf'))$('#cList').innerHTML=parts.join('');
  const tb=document.querySelector('.tabs [data-tab=car]');tb.querySelector('.bd')?.remove();if(alert)tb.insertAdjacentHTML('beforeend','<b class="bd">'+alert+'</b>');
  if(CARLAST>=0&&alert>CARLAST)toast('🔔 Novidade na carona! Veja a aba Carona.');CARLAST=alert;
@@ -914,8 +951,10 @@ try{
   async logout(){await A.signOut(auth)},
   async setName(n){if(user&&!user.isAnonymous){await A.updateProfile(user,{displayName:String(n).slice(0,40)});await user.reload();user=auth.currentUser}},
   async saveObs(o){if(!user)throw new Error('sem-login');await S.addDoc(S.collection(db,'obs'),{uid:user.uid,nm:String(o.nm),app:o.app,raw:+o.raw,real:+o.real,km:+(o.km||0),mn:+(o.mn||0),h:+(o.h||0),dow:+(o.dow||0),ts:+(o.ts||Date.now()),cell:cellOf(o.lat||-19.75,o.lng||-47.94)})},
+  async saveRate(r){await S.addDoc(S.collection(db,'rates'),{uid:user.uid,nm:String(r.nm).slice(0,39),app:r.app,stars:+r.stars,ts:Date.now(),cell:cellOf(r.lat||-19.75,r.lng||-47.94)})},
+  async loadRates(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rates'),S.where('cell','==',cellOf(lat,lng)),S.limit(500)));return s.docs.map(d=>d.data())},
   async loadObs(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'obs'),S.where('cell','==',cellOf(lat,lng)),S.limit(400)));return s.docs.map(d=>d.data())},
-  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng)});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
+  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng),days:r.days||[]});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
   async listRides(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('cell','==',cellOf(lat,lng)),S.limit(300)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
   async myAccepted(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('acc','array-contains',user.uid),S.limit(30)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
   async myRides(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('uid','==',user.uid),S.limit(50)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
