@@ -345,8 +345,22 @@ function render(){
  <div class="chips">${[['todos','Todos'],['carro','🚗 Carro'],['moto','🏍️ Moto'],['outros','🚌 Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
  ${show('carro')?'<div class="grp">Carro</div><div class="list">'+car.map(row).join('')+'</div>':''}
  ${show('moto')?'<div class="grp">Moto</div><div class="list">'+moto.map(row).join('')+'</div>':''}
- ${show('outros')?'<div class="grp">Outras formas de ir</div><div class="list">'+ot.map(oth).join('')+'</div>':''}`;
+ ${show('outros')?'<div class="grp">Outras formas de ir</div><div class="list">'+ot.map(oth).join('')+'</div>':''}`+testeIndrive();
 }
+// Teste (só com ?teste no link): formas alternativas de abrir o inDrive já com destino
+function testeIndrive(){
+ if(!/teste/.test(location.search)||!(R&&R.d&&R.d.lat))return'';
+ const d=R.d,o=R.o||{},nm=encodeURIComponent((d.endereco||R.dTxt).slice(0,80)),fb=encodeURIComponent(location.href.split('#')[0]+'#falhou');
+ const L=[
+  ['A: geo (mapa) no inDrive','intent:'+d.lat+','+d.lng+'?q='+d.lat+','+d.lng+'('+nm+')#Intent;scheme=geo;package=sinet.startup.inDriver;S.browser_fallback_url='+fb+';end'],
+  ['B: indriver appcity','intent://open/client/appcity?destination='+d.lat+','+d.lng+'&to='+nm+'#Intent;scheme=indriver;package=sinet.startup.inDriver;S.browser_fallback_url='+fb+';end'],
+  ['C: indrive com nomes','intent://open/ride?from='+o.lat+','+o.lng+'&to='+d.lat+','+d.lng+'&to_address='+nm+'&destination='+nm+'#Intent;scheme=indrive;package=sinet.startup.inDriver;S.browser_fallback_url='+fb+';end'],
+  ['D: compartilhar endereço','share']
+ ];
+ return '<div class="cf" style="margin-top:16px"><b>🧪 Teste inDrive</b><small>Toque em cada botão. Se o inDrive abrir com o destino preenchido, me diga a letra.</small>'+L.map(x=>x[1]==='share'?'<button type="button" class="sw" id="tShare">'+x[0]+'</button>':'<a class="btn sw" href="'+esc(x[1])+'">'+x[0]+'</a>').join('')+'</div>';
+}
+document.addEventListener('click',e=>{if(e.target.id!=='tShare'||!R)return;const t=(R.d&&R.d.endereco)||R.dTxt;if(navigator.share)navigator.share({text:t}).catch(()=>{});else toast('Este navegador não tem compartilhar.')});
+if(location.hash==='#falhou')setTimeout(()=>toast('Esse modo não funcionou (o inDrive não aceitou).'),800);
 // Cópia garantida: execCommand é síncrono (funciona antes de trocar de app); clipboard API como reforço
 function copyTxt(s){let ok=false;try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);ok=document.execCommand('copy');a.remove()}catch(_){}try{navigator.clipboard.writeText(s).catch(()=>{})}catch(_){}return ok}
 function showCopy(dest){const t=$('#t');t.innerHTML='✅ <b>Destino copiado:</b> '+esc(dest)+'<br>No inDrive, toque em <b>Para onde?</b>, segure o dedo no campo e toque em <b>Colar</b>.';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
