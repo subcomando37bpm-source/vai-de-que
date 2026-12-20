@@ -196,7 +196,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas pela distância e pelo tempo da rota, com tarifas médias de cada categoria; o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas se ajustam com os preços reais informados pelos usuários. <small>Versão 11</small></p>
+<p class="note">Mapas e rotas: © colaboradores do OpenStreetMap, busca por Photon/Nominatim, rotas por OSRM. Os preços são estimativas pela distância e pelo tempo da rota, com tarifas médias de cada categoria; o valor final (com tarifa dinâmica) aparece só dentro do app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. As estimativas se ajustam com os preços reais informados pelos usuários. <small>Versão 12</small></p>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span>🚕</span>Corrida</button>
@@ -347,6 +347,9 @@ function render(){
  ${show('moto')?'<div class="grp">Moto</div><div class="list">'+moto.map(row).join('')+'</div>':''}
  ${show('outros')?'<div class="grp">Outras formas de ir</div><div class="list">'+ot.map(oth).join('')+'</div>':''}`;
 }
+// Cópia garantida: execCommand é síncrono (funciona antes de trocar de app); clipboard API como reforço
+function copyTxt(s){let ok=false;try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);ok=document.execCommand('copy');a.remove()}catch(_){}try{navigator.clipboard.writeText(s).catch(()=>{})}catch(_){}return ok}
+function showCopy(dest){const t=$('#t');t.innerHTML='✅ <b>Destino copiado:</b> '+esc(dest)+'<br>No inDrive, toque em <b>Para onde?</b>, segure o dedo no campo e toque em <b>Colar</b>.';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 $('#out').addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;render();return}
  const t=e.target.closest('.tk');if(!t)return;
@@ -354,7 +357,8 @@ $('#out').addEventListener('click',e=>{
  if(!t.dataset.app)return;
  const app=t.dataset.app;const dest=(R.d&&R.d.endereco)||R.dTxt;
  store.set('vdq-pend',{nm:t.dataset.nm,app,raw:+t.dataset.raw,est:+t.dataset.est,km:R.km,mn:R.mn,h:new Date().getHours(),dow:new Date().getDay(),ts:Date.now(),lat:R.o&&R.o.lat,lng:R.o&&R.o.lng});
- if(t.dataset.direct){try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
+ if(t.dataset.direct){copyTxt(dest);
+  if(app==='indrive'){e.preventDefault();const href=t.href;showCopy(dest);setTimeout(()=>{location.href=href},1600);return}
   const t0=Date.now();setTimeout(()=>{if(!document.hidden&&Date.now()-t0<4000)toast('Destino copiado. Se o '+APPS[app].n+' não abriu, abra pela tela inicial e cole o endereço.')},2000);return}
  e.preventDefault();
  try{navigator.clipboard.writeText(dest).catch(()=>{})}catch(_){}
