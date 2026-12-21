@@ -64,6 +64,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .route{margin:16px 0 4px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .route b{font-size:20px}
 .route a{color:var(--blue);font-size:14px;font-weight:600}
+.rfb{position:sticky;top:62px;z-index:4;margin:8px -4px 2px;padding:8px 4px;background:var(--bg);font-size:13px;color:var(--mut)}.rfb p{display:flex;justify-content:space-between;gap:10px;margin:0 0 5px}.rfb i{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.rfb i b{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width 1s linear}@media(min-width:900px){.rfb{top:0}}
 .via{color:var(--mut);font-size:13px;margin:0 0 8px}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
 .md{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:104px;border-radius:16px;padding:12px 10px;text-align:left;font-size:14px;line-height:1.2;border:2px solid transparent}
@@ -293,7 +294,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note" data-v="46"><summary>Preços estimados<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. Uber: cálculo ajustado pelas médias por trajeto que a própria Uber publica (setembro a dezembro de 2026). 99 e inDrive não publicam médias, então a estimativa é por proporção. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p><p><a href="?privacidade" data-priv="1" style="color:var(--acc);font-weight:700">Política de privacidade</a></p></details>
+<details class="note" data-v="47"><summary>Preços estimados<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. A lista é recalculada a cada 60 segundos com o horário do momento, mas não é preço ao vivo: fora da troca de horário de pico, o valor pode continuar igual. Uber: cálculo ajustado pelas médias por trajeto que a própria Uber publica (setembro a dezembro de 2026). 99 e inDrive não publicam médias, então a estimativa é por proporção. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p><p><a href="?privacidade" data-priv="1" style="color:var(--acc);font-weight:700">Política de privacidade</a></p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
@@ -533,6 +534,20 @@ addEventListener('fb-auth',()=>{NEARK='';if(R&&RMODE==='app')loadNear()});
 const hm=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const nearH=x=>{const dd=new Date(x.when).toDateString()===new Date().toDateString();return '<a class="tk nr" href="#" data-go="car" data-rid="'+esc(x.id)+'"><span class="lg" style="background:#0b6bcb;color:#fff">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" style="border-radius:50%">':svg('users'))+'<em>'+svg('car')+'</em></span><span><h3>Carona com '+esc(x.name||'Usuário')+'</h3><small>Sai '+(dd?'hoje às '+hm(x.when):fmtWhen(x.when))+' · '+(x.seats||1)+' vaga'+((x.seats||1)>1?'s':'')+'</small><span class="tag of">'+svg('car')+' Oferece carona</span><small>Passa a '+fmtKm(x.dO)+' de você e a '+fmtKm(x.dD)+' do seu destino</small></span><span class="pr"><b>Carona</b><small>combinar</small></span></a>'};
 let RMODE=null;
+// Lista de preços com prazo (pedido do George, 21/12): recalcula sozinha a cada 60 s com o horário do momento.
+// Só conta com a lista na tela; ao voltar para a página com o prazo vencido, recalcula na hora. Espera se a pessoa estiver com o dedo na tela.
+const RF=60;let RFT=0,RFP=null,RFD=false;
+const rfLeft=()=>Math.max(0,Math.ceil(RF-(Date.now()-RFT)/1000));
+const rfH=()=>'<div class="rfb"><p><span>Preços calculados às '+hm(RFT)+'</span><span id="rfS" aria-hidden="true">Novo cálculo em '+rfLeft()+' s</span></p><i aria-hidden="true"><b id="rfB" style="width:'+rfLeft()/RF*100+'%"></b></i></div>';
+function rfTick(){
+ if(RMODE!=='app'||!R||document.hidden||!$('#rfB')||!$('#rfB').offsetParent)return;
+ const l=rfLeft();
+ if(l<=0){if(RFD)return;const was=RFP,y=scrollY;NEAR=NEAR.filter(x=>x.when>Date.now()-10*60e3);render();if(scrollY!==y)scrollTo(0,y);if(was!==null&&was!==RFP)toast(RFP?'Começou o horário de pico: as estimativas subiram.':'Acabou o horário de pico: as estimativas baixaram.');return}
+ $('#rfS').textContent='Novo cálculo em '+l+' s';$('#rfB').style.width=l/RF*100+'%';
+}
+setInterval(rfTick,1000);
+document.addEventListener('visibilitychange',rfTick);
+for(const [n,v] of [['pointerdown',true],['pointerup',false],['pointercancel',false]])document.addEventListener(n,()=>{if(v)RFD=true;else setTimeout(()=>{RFD=false},400)},true);
 const modesH=()=>'<div class="modes">'+[['app','car','Ir de aplicativo','Comparar preços'],['pedido','hand','Pedir carona','Quero uma carona'],['oferta','users','Oferecer carona','Tenho vagas no carro']].map(m=>'<button type="button" class="md'+(RMODE===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+svg(m[1])+'<b>'+m[2]+'</b><small>'+m[3]+'</small></button>').join('')+'</div>';
 function render(){
  const out=$('#out');if(!R){out.innerHTML='';return}
@@ -552,8 +567,9 @@ function render(){
  const head=`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
  <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>${cityLine()}`;
  if(RMODE!=='app'){out.innerHTML=head+'<p class="qh">Vai de quê?</p>'+modesH();return}
+ RFT=Date.now();RFP=peak();
  out.innerHTML=modesH()+`<div class="route"><span><b>${R.km.toFixed(1).replace('.',',')} km</b> · ${Math.round(R.mn)} min${peak()?' <span class="tag p">horário de pico</span>':''}</span><a href="${esc(gm)}" target="_blank" rel="noopener">Ver rota</a></div>
- <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>${cityLine()}
+ <p class="via">${esc(bairroOf((R.o&&R.o.endereco)||R.oTxt)||R.oTxt)} → ${esc(bairroOf((R.d&&R.d.endereco)||R.dTxt)||R.dTxt)}</p>${cityLine()}${rfH()}
  <div class="chips">${[['todos','Todos'],['carro',svg('car')+' Carro'],['moto',svg('moto')+' Moto'],['outros',svg('bus')+' Outros']].map(c=>`<button class="chip" data-f="${c[0]}" aria-pressed="${filt===c[0]}">${c[1]}</button>`).join('')}</div>
  ${show('carro')?'<div class="grp">Carro</div><div class="list">'+carH+'</div>':''}
  ${show('moto')?'<div class="grp">Moto</div><div class="list">'+moto.map(row).join('')+'</div>':''}
