@@ -247,7 +247,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 <div class="grab"></div>
 <section id="tabRide">
 <h1 id="hi">Olá!</h1>
-<form id="f">
+<form id="f" novalidate>
  <div class="sbar"><button type="button" class="back" id="back" aria-label="Voltar">←</button><b>Escolha o trajeto</b><button class="go" id="go2" style="flex:none;margin-left:auto;min-height:40px;padding:0 16px;font-size:15px">Continuar</button></div>
  <div class="srch">
   <label class="fld"><i></i><input id="o" placeholder="De onde? (sua localização)" autocomplete="off" required><button type="button" class="loc" id="loc" aria-label="Usar minha localização"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Aqui</button></label>
@@ -638,7 +638,7 @@ async function reverse(h){
  return'';
 }
 // Mapa com alfinetes arrastáveis (Leaflet + OpenStreetMap)
-const PIN={o:null,d:null};let MAP=null,MK={},DRAG=false;
+let SUBN=0;const PIN={o:null,d:null};let MAP=null,MK={},DRAG=false;
 const pinOf=k=>PIN[k]&&$('#'+k).value.trim()===PIN[k].txt?{endereco:PIN[k].txt,lat:PIN[k].lat,lng:PIN[k].lng}:null;
 function loadLeaflet(){
  if(window.L)return Promise.resolve();
@@ -677,10 +677,13 @@ async function showMap(o,d,keepView){
  MK.o.setLatLng([o.lat,o.lng]);MK.d.setLatLng([d.lat,d.lng]);MK.o.setOpacity(1);MK.d.setOpacity(1);
  setTimeout(()=>{MAP.invalidateSize();if(!keepView)MAP.fitBounds(L.latLngBounds([[o.lat,o.lng],[d.lat,d.lng]]),{paddingTopLeft:[40,innerWidth>=900?60:110],paddingBottomRight:[40,innerWidth>=900?60:50]})},60);
 }
+const MVN={o:0,d:0};
 async function movePin(k,ll){
+ const my=++MVN[k];SUBN++;
  const p={lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6)};
  $('#'+k).value='…';
- const txt=(await reverse(p))||('Ponto no mapa '+p.lat.toFixed(4)+', '+p.lng.toFixed(4));
+ const txt=(await Promise.race([reverse(p),new Promise(r=>setTimeout(r,3500))]))||('Ponto no mapa '+p.lat.toFixed(4)+', '+p.lng.toFixed(4));
+ if(my!==MVN[k])return;
  PIN[k]=Object.assign(p,{txt});$('#'+k).value=txt;if(k==='o')HERE=null;
  if($('#o').value.trim()&&$('#d').value.trim()&&$('#o').value!=='…'&&$('#d').value!=='…'){DRAG=true;$('#f').requestSubmit()}
 }
@@ -751,20 +754,22 @@ async function geo(oTxt,dTxt,here){
 }
 $('#f').addEventListener('submit',async e=>{
  e.preventDefault();showErr('');srchOff();
- const oTxt=$('#o').value.trim(),dTxt=$('#d').value.trim();if(!oTxt||!dTxt)return;
+ const oTxt=$('#o').value.trim(),dTxt=$('#d').value.trim();if(!oTxt||!dTxt){const i=$(oTxt?'#d':'#o');i.focus();toast(oTxt?'Informe o destino.':'Informe a origem.');return}
+ const my=++SUBN,mode=DRAG?RMODE:null;
  store.set('vdq-last',{o:oTxt,d:dTxt});
   const b=$('#go');b.disabled=true;b.textContent='Calculando a rota…';
  try{
   const here=oTxt===HERE_TXT&&HERE;const g=await geo(oTxt,dTxt,here);if(here)g.o={endereco:(g.o&&g.o.endereco)||HERE_TXT,lat:here.lat,lng:here.lng};
-  if(!(g.km>0))throw new Error('rota');
-  R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6,path:g.path};RMODE=null;NEARK='';
+  if(my!==SUBN)return;if(!(g.km>0))throw new Error('rota');
+  R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6,path:g.path};RMODE=mode;NEARK='';
   $('#km').value=R.km.toFixed(1);$('#mn').value=Math.round(R.mn);
   addRecent(g.d&&{txt:dTxt===(PIN.d&&PIN.d.txt)?dTxt:(g.d.endereco||dTxt),lat:g.d.lat,lng:g.d.lng});$('#rec').innerHTML='';
   showErr('');render();if(R.o&&R.o.lat&&R.d&&R.d.lat)showMap(R.o,R.d,DRAG);if(!DRAG)$('#out').scrollIntoView({behavior:'smooth',block:'start'});DRAG=false;
  }catch(err){
+  if(my!==SUBN)return;
   $('#man').open=true;
   const m=err&&err.message;showErr(m==='rede'?'Sem conexão com o serviço de mapas ('+NETERR+'). Se abriu o arquivo pelo Drive ou por um app de arquivos, abra pelo link do site no Chrome. Ou informe km e minutos abaixo.':m==='origem'?'Não achei o endereço de origem. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':m==='destino'?'Não achei o endereço de destino. Inclua o bairro e a cidade, ou informe km e minutos abaixo.':'Não consegui calcular a rota. Informe km e minutos abaixo.');
- }finally{b.disabled=false;b.textContent='Continuar';DRAG=false}
+ }finally{if(my===SUBN)DRAG=false;b.disabled=false;b.textContent='Continuar'}
 });
 const last=store.get('vdq-last');if(last){$('#o').value=last.o||''}
 // Pergunta "Quanto deu?" quando a pessoa volta do app
