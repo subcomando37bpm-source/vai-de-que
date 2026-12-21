@@ -292,7 +292,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 40<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
+<details class="note"><summary>Preços estimados · Versão 41<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
@@ -468,6 +468,16 @@ function others(){
  out.push({ic:svg('users'),bg:'#6d28d9',nm:'Carona',sub:'Pessoas indo para perto do seu destino',price:'Dividir',small:'ver caronas',go:'car'});
  return out;
 }
+// Caminho da carona: a rota inteira, não só origem e destino (pedido do George, 21/12)
+function thinPath(L){if(!L||L.length<2)return null;const o=[L[0]];for(const p of L.slice(1,-1))if(hav(o[o.length-1],p)>=.15)o.push(p);o.push(L[L.length-1]);while(o.length>120){for(let i=o.length-2;i>0;i-=2)o.splice(i,1)}return o}
+// Para gravar: tira os pontos a menos de 400 m da origem e do destino reais (privacidade) e usa os pontos aproximados nas pontas
+function pathStr(){if(!(R&&R.path&&R.path.length>1))return'';const f=v=>v.toFixed(4),o={lat:approx(R.o.lat),lng:approx(R.o.lng)},d={lat:approx(R.d.lat),lng:approx(R.d.lng)};const mid=R.path.filter(p=>hav(p,R.o)>.4&&hav(p,R.d)>.4);return[o,...mid,d].map(p=>f(p.lat)+','+f(p.lng)).join(';').slice(0,3900)}
+const pathOf=x=>{if(x&&x.path){const p=String(x.path).split(';').map(s=>s.split(',').map(Number)).filter(a=>a.length===2&&a.every(isFinite)).map(a=>({lat:a[0],lng:a[1]}));if(p.length>1)return p}return x&&x.o&&x.d?[x.o,x.d]:null};
+// Ponto mais perto do caminho: distância (km) e posição ao longo dele
+function onPath(P,pt){let best={d:1e9,t:0};for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],k=Math.cos(a.lat*Math.PI/180)*111.32,ax=a.lng*k,ay=a.lat*110.57,bx=b.lng*k-ax,by=b.lat*110.57-ay,px=pt.lng*k-ax,py=pt.lat*110.57-ay,L=bx*bx+by*by;let u=L?(px*bx+py*by)/L:0;u=Math.max(0,Math.min(1,u));const d=Math.hypot(px-u*bx,py-u*by);if(d<best.d)best={d,t:i+u}}return best}
+// Quem pega carona tem que subir antes de descer, no sentido do caminho de quem dirige
+function onRoute(P,o,d){if(!P)return null;const a=onPath(P,o),b=onPath(P,d);return b.t>=a.t?{dO:a.d,dD:b.d}:null}
+function fitRide(x,me){if(!(me&&me.o&&me.o.lat&&me.d&&me.d.lat&&x&&x.o&&x.d))return null;if(x.kind==='oferta')return onRoute(pathOf(x),me.o,me.d);return onRoute(me.path&&me.path.length>1?me.path:[me.o,me.d],x.o,x.d)}
 // Ofertas de carona perto do trajeto entram na lista de carros (origem e destino a até 2 km, saída nas próximas 12 h)
 let NEAR=[],NEARK='';
 async function loadNear(){
@@ -476,14 +486,13 @@ async function loadNear(){
  const me=F.user().uid,bl=blocked(),now=Date.now(),rad=Math.max(2,+(($('#cRad')||{}).value||0)),o=R.o,d=R.d;
  let L=[];try{L=(await F.listRides(o.lat,o.lng)).map(x=>normRide(x))}catch(e){NEARK='';return}
  L=L.filter(x=>x.kind==='oferta'&&x.status==='aberta'&&x.when>now-10*60e3&&x.when<now+12*36e5&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
- L.forEach(x=>{x.dO=hav(o,x.o);x.dD=hav(d,x.d)});
- L=L.filter(x=>x.dO<=rad&&x.dD<=rad).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD)).slice(0,5);
+ L=L.filter(x=>{const m=fitRide(x,R);if(m){x.dO=m.dO;x.dD=m.dD;x.via=1}return m&&x.dO<=rad&&x.dD<=rad}).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD)).slice(0,5);
  if(NEARK!==k)return;
  const same=L.map(x=>x.id).join()===NEAR.map(x=>x.id).join();NEAR=L;if(!same&&RMODE==='app')render();
 }
 addEventListener('fb-auth',()=>{NEARK='';if(R&&RMODE==='app')loadNear()});
 const hm=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-const nearH=x=>{const dd=new Date(x.when).toDateString()===new Date().toDateString();return '<a class="tk nr" href="#" data-go="car" data-rid="'+esc(x.id)+'"><span class="lg" style="background:#0b6bcb;color:#fff">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" style="border-radius:50%">':svg('users'))+'<em>'+svg('car')+'</em></span><span><h3>Carona com '+esc(x.name||'Usuário')+'</h3><small>Sai '+(dd?'hoje às '+hm(x.when):fmtWhen(x.when))+' · '+(x.seats||1)+' vaga'+((x.seats||1)>1?'s':'')+'</small><span class="tag of">'+svg('car')+' Oferece carona</span><small>Partida a '+fmtKm(x.dO)+' de você, chegada a '+fmtKm(x.dD)+' do destino</small></span><span class="pr"><b>Carona</b><small>combinar</small></span></a>'};
+const nearH=x=>{const dd=new Date(x.when).toDateString()===new Date().toDateString();return '<a class="tk nr" href="#" data-go="car" data-rid="'+esc(x.id)+'"><span class="lg" style="background:#0b6bcb;color:#fff">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" style="border-radius:50%">':svg('users'))+'<em>'+svg('car')+'</em></span><span><h3>Carona com '+esc(x.name||'Usuário')+'</h3><small>Sai '+(dd?'hoje às '+hm(x.when):fmtWhen(x.when))+' · '+(x.seats||1)+' vaga'+((x.seats||1)>1?'s':'')+'</small><span class="tag of">'+svg('car')+' Oferece carona</span><small>Passa a '+fmtKm(x.dO)+' de você e a '+fmtKm(x.dD)+' do seu destino</small></span><span class="pr"><b>Carona</b><small>combinar</small></span></a>'};
 let RMODE=null;
 const modesH=()=>'<div class="modes">'+[['app','car','Ir de aplicativo','Comparar preços'],['pedido','hand','Pedir carona','Quero uma carona'],['oferta','users','Oferecer carona','Tenho vagas no carro']].map(m=>'<button type="button" class="md'+(RMODE===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+svg(m[1])+'<b>'+m[2]+'</b><small>'+m[3]+'</small></button>').join('')+'</div>';
 function render(){
@@ -703,10 +712,10 @@ async function geo(oTxt,dTxt,here){
  else o=pinOf('o')||await search(oTxt,HERE);
  if(!o)throw new Error(NETERR?'rede':'origem');
  const d=pinOf('d')||await search(dTxt,o);if(!d)throw new Error(NETERR?'rede':'destino');
- let km=null,mn=null;
- try{const r=await jget('https://router.project-osrm.org/route/v1/driving/'+o.lng+','+o.lat+';'+d.lng+','+d.lat+'?overview=false');if(r.routes&&r.routes[0]){km=r.routes[0].distance/1000;mn=r.routes[0].duration/60*1.35}}catch(e){}
+ let km=null,mn=null,path=null;
+ try{const r=await jget('https://router.project-osrm.org/route/v1/driving/'+o.lng+','+o.lat+';'+d.lng+','+d.lat+'?overview=simplified&geometries=geojson');if(r.routes&&r.routes[0]){km=r.routes[0].distance/1000;mn=r.routes[0].duration/60*1.35;path=thinPath(((r.routes[0].geometry||{}).coordinates||[]).map(c=>({lat:c[1],lng:c[0]})))}}catch(e){}
  if(!km){const R2=Math.PI/180,dl=(d.lat-o.lat)*R2,dg=(d.lng-o.lng)*R2,h=Math.sin(dl/2)**2+Math.cos(o.lat*R2)*Math.cos(d.lat*R2)*Math.sin(dg/2)**2;km=12742*Math.asin(Math.sqrt(h))*1.3;mn=km*2.6}
- return{o,d,km,mn};
+ return{o,d,km,mn,path};
 }
 $('#f').addEventListener('submit',async e=>{
  e.preventDefault();showErr('');srchOff();
@@ -716,7 +725,7 @@ $('#f').addEventListener('submit',async e=>{
  try{
   const here=oTxt===HERE_TXT&&HERE;const g=await geo(oTxt,dTxt,here);if(here)g.o={endereco:(g.o&&g.o.endereco)||HERE_TXT,lat:here.lat,lng:here.lng};
   if(!(g.km>0))throw new Error('rota');
-  R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6};RMODE=null;
+  R={oTxt,dTxt,o:g.o,d:g.d,km:g.km,mn:g.mn>0?g.mn:g.km*2.6,path:g.path};RMODE=null;NEARK='';
   $('#km').value=R.km.toFixed(1);$('#mn').value=Math.round(R.mn);
   addRecent(g.d&&{txt:dTxt===(PIN.d&&PIN.d.txt)?dTxt:(g.d.endereco||dTxt),lat:g.d.lat,lng:g.d.lng});$('#rec').innerHTML='';
   showErr('');render();if(R.o&&R.o.lat&&R.d&&R.d.lat)showMap(R.o,R.d,DRAG);if(!DRAG)$('#out').scrollIntoView({behavior:'smooth',block:'start'});DRAG=false;
@@ -875,16 +884,16 @@ $('#cForm').addEventListener('submit',async e=>{
  const b=e.submitter||$('#cForm .go');b.disabled=true;
  try{
   if(EDIT){const days=$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[];const u={when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),days};
-   if($('#cNewR').checked){u.o={lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)};u.d={lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)}}
+   if($('#cNewR').checked){u.o={lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)};u.d={lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)};u.path=pathStr()}
    await window.FB.updateRide(EDIT,u,phone);EDIT=null;resetConf();$('#cForm').hidden=true;toast('Carona atualizada!');showMine();return}
-  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
+  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},path:pathStr(),when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
   resetConf();$('#cForm').hidden=true;toast($('#cRep').checked&&document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
 });
 function rideCard(x,extra){
  const k=x.kind==='oferta'?'Oferece carona':'Pede carona';
  return '<div class="rc '+(x.kind==='oferta'?'k-of':'k-pe')+'" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><span class="kb '+(x.kind==='oferta'?'of">'+svg('car')+' OFERECE CARONA':'pe">'+svg('hand')+' PEDE CARONA')+'</span><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
-  +(x.rot?'<span class="rot">'+svg('repeat')+' Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
+  +(x.rot?'<span class="rot">'+svg('repeat')+' Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.via?(x.kind==='oferta'?' · passa a '+fmtKm(x.dO)+' de você e a '+fmtKm(x.dD)+' do seu destino':' · sai a '+fmtKm(x.dO)+' do seu caminho e desce a '+fmtKm(x.dD)+' dele'):x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
   +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+'</div>';
 }
 async function searchRides(){
@@ -893,7 +902,7 @@ async function searchRides(){
  const rad=+$('#cRad').value,me=F.user().uid,bl=blocked(),now=Date.now();
  try{
   let L=(await F.listRides(R.o.lat,R.o.lng)).map(x=>normRide(x)).filter(x=>x.status==='aberta'&&x.when>now-10*60e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d);
-  L.forEach(x=>{x.dO=hav(R.o,x.o);x.dD=hav(R.d,x.d)});L=L.filter(x=>x.dO<=rad&&x.dD<=rad).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD));
+  L=L.filter(x=>{const m=fitRide(x,R);if(m){x.dO=m.dO;x.dD=m.dD;x.via=1}return m&&x.dO<=rad&&x.dD<=rad}).sort((a,b)=>(a.dO+a.dD)-(b.dO+b.dD));
   if(!L.length){$('#cList').innerHTML='<p class="empty">Ninguém por perto nesse trajeto ainda. Que tal oferecer ou pedir uma carona? Quem buscar depois vai te encontrar.</p>';return}
   $('#cList').innerHTML=L.map(x=>{
    const acc=(x.acc||[]).includes(me);
@@ -934,7 +943,7 @@ async function carHome(quiet){
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
  let C=[];try{C=(await F.listRides(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.status==='aberta'&&x.when>now-10*60e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
  const rad=+$('#cRad').value;
- C.forEach(x=>{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=x.dD!=null&&x.dO<=rad&&x.dD<=rad});
+ C.forEach(x=>{const m=fitRide(x,R);if(m&&m.dO<=rad&&m.dD<=rad){x.dO=m.dO;x.dD=m.dD;x.via=1;x.fit=true}else{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=false}});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
  parts.push('<div class="sec city"><h2 class="ch">'+svg('pin')+(day?'Caronas para '+$('#cDay').selectedOptions[0].textContent.toLowerCase():'Na sua cidade agora')+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
  if(!document.querySelector('#cList .cf'))$('#cList').innerHTML=parts.join('');
@@ -1143,7 +1152,7 @@ try{
   async saveRate(r){await S.addDoc(S.collection(db,'rates'),{uid:user.uid,nm:String(r.nm).slice(0,39),app:r.app,stars:+r.stars,ts:Date.now(),cell:cellOf(r.lat||-19.75,r.lng||-47.94)})},
   async loadRates(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rates'),S.where('cell','==',cellOf(lat,lng)),S.limit(500)));return s.docs.map(d=>d.data())},
   async loadObs(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'obs'),S.where('cell','==',cellOf(lat,lng)),S.limit(400)));return s.docs.map(d=>d.data())},
-  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng),days:r.days||[]});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
+  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng),days:r.days||[],path:r.path||''});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
   async listRides(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('cell','==',cellOf(lat,lng)),S.limit(300)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
   async myAccepted(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('acc','array-contains',user.uid),S.limit(30)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
   async myRides(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('uid','==',user.uid),S.limit(50)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
