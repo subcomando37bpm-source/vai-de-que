@@ -278,6 +278,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
   <label>Quando <input type="datetime-local" id="cWhen" required></label>
   <label id="cSeatsL">Vagas <input type="number" id="cSeats" min="1" max="6" value="3"></label>
   <label>Seu WhatsApp (só aparece para quem você aceitar) <input type="tel" id="cPhone" placeholder="(34) 99999-9999" required></label>
+  <div id="cCarL" style="display:grid;gap:10px" hidden><label>Modelo e cor do carro <input id="cCar" maxlength="40" placeholder="Ex.: Onix prata"></label><label>Placa <input id="cPlate" maxlength="8" placeholder="ABC1D23" autocomplete="off" autocapitalize="characters"></label><small class="maph">Para vocês se encontrarem. Só aparece para quem você aceitar.</small><label class="chk"><input type="checkbox" id="cCnh"> <span>Tenho CNH válida e o documento do carro está em dia.</span></label></div>
   <label>Observação <textarea id="cNote" rows="2" maxlength="280" placeholder="Ex.: saio do portão principal, divido a gasolina"></textarea></label>
   <label class="chk"><input type="checkbox" id="cRep"> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Quero repetir esta carona em outros dias da semana (ex.: ida para a faculdade)</label>
   <div id="cRepBox" hidden><small class="maph" style="display:block;margin-bottom:6px">Marque os dias. Vale o mesmo horário e trajeto.</small><div class="days" id="cDays"><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label><label><input type="checkbox" value="0"><span>Dom</span></label></div></div>
@@ -292,7 +293,7 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
  <h1>Minha conta</h1>
  <div id="aBox"></div>
 </section>
-<details class="note"><summary>Preços estimados · Versão 42<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p><p><a href="?privacidade" data-priv="1" style="color:var(--acc);font-weight:700">Política de privacidade</a></p></details>
+<details class="note"><summary>Preços estimados · Versão 43<span id="vdqRate"></span> · ⓘ</summary><p>O valor final (com tarifa dinâmica) aparece só no app escolhido. No inDrive o preço é negociado. Ônibus: tarifa urbana de Uberaba desde abril de 2026. Em cidades ainda sem cadastro, os preços usam a tarifa de referência. As estimativas melhoram com os preços reais informados pelos usuários.</p><p>Mapas © colaboradores do OpenStreetMap · busca Photon/Nominatim · rotas OSRM.</p><p><a href="?privacidade" data-priv="1" style="color:var(--acc);font-weight:700">Política de privacidade</a></p></details>
 </main>
 <nav class="tabs" role="tablist">
  <button type="button" role="tab" data-tab="tabRide" aria-selected="true"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>Trajeto</button>
@@ -337,17 +338,23 @@ body.scr .top,body.scr #mapw{opacity:0;pointer-events:none}
 </div></div>
 <div class="sheet" id="priv" role="dialog" aria-modal="true" aria-labelledby="priT" style="z-index:60"><div class="box" style="max-height:92vh;overflow:auto;font-size:15px;line-height:1.5">
   <h2 id="priT">Política de privacidade</h2>
-  <p class="maph">Versão 1, de 21/12/2026.</p>
+  <p class="maph">Versão 2, de 21/12/2026.</p>
   <p><b>Site em fase de testes.</b> O nome do responsável e o e-mail de contato serão informados aqui no lançamento. Enquanto isso, você pode excluir a conta e os dados sozinho, em <b>Conta &gt; Excluir minha conta</b>. Se preferir esperar o lançamento, use o site só para comparar preços, sem criar conta.</p>
-  <p><b>Que dados usamos e para quê</b></p><ul style="padding-left:18px"><li><b>Conta Google</b> (nome, foto e e-mail): criar sua conta e identificar você na carona.</li><li><b>CPF</b>, e um código gerado a partir dele: evitar contas repetidas. Conferimos se o número é válido, mas não confirmamos a identidade de ninguém.</li><li><b>Data de nascimento:</b> permitir a carona só para maiores de 18 anos.</li><li><b>WhatsApp:</b> contato entre quem combinou carona.</li><li><b>Carona:</b> caminho da viagem, com início e fim aproximados, horário, dias, vagas e observação.</li><li><b>Mensagens e denúncias:</b> combinar a carona e proteger as pessoas. A denúncia feita numa conversa leva uma cópia das últimas mensagens.</li><li><b>Preços e notas</b> que você informa, com a região aproximada: melhorar as estimativas.</li><li><b>Localização:</b> preencher a origem, só se você permitir.</li></ul>
+  <p><b>Que dados usamos e para quê</b></p><ul style="padding-left:18px"><li><b>Conta Google</b> (nome, foto e e-mail): criar sua conta e identificar você na carona.</li><li><b>CPF</b>, e um código gerado a partir dele: evitar contas repetidas. Conferimos se o número é válido, mas não confirmamos a identidade de ninguém.</li><li><b>Data de nascimento:</b> permitir a carona só para maiores de 18 anos.</li><li><b>WhatsApp:</b> contato entre quem combinou carona.</li><li><b>Carona:</b> caminho da viagem, com início e fim aproximados, horário, dias, vagas e observação.</li><li><b>Carro de quem dirige</b> (modelo, cor e placa): ajudar as pessoas a se encontrarem. Quem dirige também declara ter CNH válida e documento do carro em dia; não pedimos foto.</li><li><b>Mensagens e denúncias:</b> combinar a carona e proteger as pessoas. A denúncia feita numa conversa leva uma cópia das últimas mensagens.</li><li><b>Preços e notas</b> que você informa, com a região aproximada: melhorar as estimativas.</li><li><b>Localização:</b> preencher a origem, só se você permitir.</li></ul>
+  <p><b>Menores de 18 anos</b> podem comparar preços e ver o resumo das caronas, sem cadastro. Não podem oferecer, pedir nem combinar carona.</p>
   <p>Para só comparar preços, não pedimos nome, CPF nem telefone. O site cria um código aleatório para o aparelho.</p>
-  <p><b>Quem vê</b></p><ul style="padding-left:18px"><li>Só quem tem cadastro completo vê as caronas, com seu primeiro nome, a inicial do sobrenome, a foto, o caminho aproximado, o horário e a observação.</li><li>Se você publica uma carona, seu WhatsApp aparece só para quem você aceitar. Se você demonstra interesse na carona de alguém, ele aparece para o dono dela.</li><li>CPF, nascimento e e-mail não aparecem para outros usuários.</li><li>O responsável pelo site pode ver os dados quando for preciso para apurar denúncia, corrigir falha ou cumprir a lei.</li></ul>
+  <p><b>Quem vê</b></p><ul style="padding-left:18px"><li>Qualquer pessoa, inclusive menor de idade, vê um resumo das caronas: bairros, horário, dias e vagas. Sem nome, foto, contato nem observação. Esse resumo pode ser compartilhado por link.</li><li>Só quem tem cadastro completo vê também seu primeiro nome, a inicial do sobrenome, a foto, o caminho aproximado e a observação.</li><li>Se você publica uma carona, seu WhatsApp aparece só para quem você aceitar. Se você demonstra interesse na carona de alguém, ele aparece para o dono dela. O modelo, a cor e a placa do carro seguem a mesma regra.</li><li>CPF, nascimento e e-mail não aparecem para outros usuários.</li><li>O responsável pelo site pode ver os dados quando for preciso para apurar denúncia, corrigir falha ou cumprir a lei.</li></ul>
   <p><b>Com quem dividimos</b></p><ul style="padding-left:18px"><li>Google (Firebase, login e fontes): guarda a conta, as caronas e as mensagens.</li><li>OpenStreetMap, Nominatim, Photon e OSRM: recebem os endereços ou pontos pesquisados, para mapa, busca e rota.</li><li>GitHub e unpkg: entregam os arquivos do site e recebem dados técnicos de acesso.</li><li>O app de transporte em que você tocar pode receber origem e destino.</li><li>Autoridades, quando a lei ou uma ordem judicial exigir.</li></ul>
   <p>Não vendemos seus dados. Alguns desses serviços podem processar dados fora do Brasil.</p>
   <p><b>Por quanto tempo</b></p><ul style="padding-left:18px"><li>Cadastro, caronas e mensagens: até você excluir a conta. Você também pode apagar cada carona quando quiser.</li><li>Caronas com mais de 90 dias são apagadas quando você volta a abrir o site com sua conta.</li><li>Denúncias: pelo tempo necessário para proteger as pessoas e cumprir a lei.</li><li>Preços e notas: enquanto ajudarem as estimativas. Depois de excluir a conta, ficam só com um código aleatório, sem seu nome.</li></ul>
-  <p><b>No seu aparelho</b> ficam guardados seu nome e WhatsApp, buscas recentes, preços informados e pessoas bloqueadas. Limpar os dados do site no navegador apaga tudo isso.</p>
+  <p><b>No seu aparelho</b> ficam guardados seu nome, WhatsApp e carro, buscas recentes, preços informados e pessoas bloqueadas. Limpar os dados do site no navegador apaga tudo isso.</p>
   <p><b>Seus direitos.</b> Pela LGPD, você pode ver, corrigir, copiar e apagar seus dados, se opor a um uso e reclamar à ANPD.</p>
   <button type="button" class="sw" id="priX" style="width:100%;margin-top:8px">Fechar</button>
+</div></div>
+<div class="sheet" id="shr" role="dialog" aria-modal="true" aria-labelledby="shrH"><div class="box" style="max-height:92vh;overflow:auto">
+  <h2 id="shrH">Compartilhar carona</h2><p id="shrT" style="margin:0"></p><p class="maph">O link não mostra nome, telefone nem placa.</p>
+  <button type="button" class="btn go" id="shrA" style="width:100%">WhatsApp e outros apps</button><button type="button" class="sw" id="shrC" style="width:100%;margin-top:8px">Copiar link</button><div id="shrP"></div>
+  <button type="button" class="sw" id="shrX" style="width:100%;margin-top:10px">Fechar</button>
 </div></div>
 <div class="sheet" id="del" role="dialog" aria-modal="true" aria-labelledby="delT"><div class="box" style="max-height:92vh;overflow:auto">
   <h2 id="delT">Excluir minha conta</h2>
@@ -874,6 +881,7 @@ function showConf(phone){
  const days=$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[];
  const L=[['Tipo',CKIND==='oferta'?'Oferecer carona':'Pedir carona'],['Trajeto',tr],['Quando',fmtWhen(new Date($('#cWhen').value).getTime())]];
  if(CKIND==='oferta')L.push(['Vagas',String(Math.max(1,Math.min(6,+$('#cSeats').value||1)))]);
+ if(CKIND==='oferta')L.push(['Carro',$('#cCar').value.trim()+' · '+plateN($('#cPlate').value)]);
  L.push(['WhatsApp',phone],['Repetir',days.length?daysTxt(days):'Não, só uma vez']);if($('#cNote').value.trim())L.push(['Observação',$('#cNote').value.trim().slice(0,280)]);
  $('#cConf').innerHTML='<b class="h">Confira os dados antes de '+(EDIT?'salvar':'publicar')+':</b>'+L.map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'<small class="maph">Está tudo certo? Toque em Confirmar. Para corrigir, é só mudar o campo acima.</small>';
  $('#cConf').hidden=false;CONF=true;$('#cGo').textContent=EDIT?'Confirmar alterações':'Confirmar e publicar';$('#cConf').scrollIntoView({behavior:'smooth',block:'center'});
@@ -883,17 +891,17 @@ const isoLocal=ms=>{const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezo
 async function openEdit(x){
  if(!needGoogle())return;
  EDIT=x.id;CKIND=x.kind;$('#cFT').textContent='Editar carona: '+(x.o&&x.o.bairro||'?')+' → '+(x.d&&x.d.bairro||'?');
- $('#cSeatsL').hidden=x.kind!=='oferta';$('#cSeats').value=x.seats||1;$('#cWhen').value=isoLocal(x.when);$('#cNote').value=x.note||'';
+ $('#cSeatsL').hidden=x.kind!=='oferta';$('#cCarL').hidden=x.kind!=='oferta';$('#cCar').value=store.get('vdq-car')||'';$('#cPlate').value=store.get('vdq-plate')||'';$('#cCnh').checked=false;$('#cSeats').value=x.seats||1;$('#cWhen').value=isoLocal(x.when);$('#cNote').value=x.note||'';
  const ds=x.days||[];for(const c of document.querySelectorAll('#cDays input'))c.checked=ds.includes(+c.value);$('#cRep').checked=ds.length>0;$('#cRepBox').hidden=!ds.length;
  $('#cNewR').checked=false;$('#cNewRL').hidden=!(R&&R.o&&R.o.lat&&R.d&&R.d.lat);resetConf();
- $('#cPhone').value=store.get('vdq-phone')||'';window.FB.contact(x.id).then(p=>{if(p&&EDIT===x.id)$('#cPhone').value=p}).catch(()=>{});
+ $('#cPhone').value=store.get('vdq-phone')||'';window.FB.contactAll(x.id).then(p=>{if(p&&EDIT===x.id){$('#cPhone').value=p.phone;if(p.plate){$('#cCar').value=p.car;$('#cPlate').value=p.plate;$('#cCnh').checked=!!p.cnh}}}).catch(()=>{});
  $('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function openForm(kind){
  if(!needRoute()||!needGoogle())return;
  EDIT=null;$('#cNewRL').hidden=true;resetConf();$('#cNote').value='';
  CKIND=kind;$('#cFT').textContent=(kind==='oferta'?'Oferecer carona: ':'Pedir carona: ')+bairroOf(R.o.endereco||R.oTxt)+' → '+bairroOf(R.d.endereco||R.dTxt);
- $('#cSeatsL').hidden=kind!=='oferta';
+ $('#cSeatsL').hidden=kind!=='oferta';$('#cCarL').hidden=kind!=='oferta';$('#cCar').value=store.get('vdq-car')||'';$('#cPlate').value=store.get('vdq-plate')||'';$('#cCnh').checked=false;
  const d=new Date(Date.now()+30*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#cWhen').value=d.toISOString().slice(0,16);
  $('#cPhone').value=store.get('vdq-phone')||'';for(const c of document.querySelectorAll('#cDays input'))c.checked=false;$('#cRep').checked=false;$('#cRepBox').hidden=true;$('#cForm').hidden=false;$('#cList').innerHTML='';$('#cForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -904,22 +912,48 @@ $('#cFX').onclick=()=>{$('#cForm').hidden=true;EDIT=null;carHome(true)};
 $('#cForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!needGoogle())return;if((!EDIT||$('#cNewR').checked)&&!needRoute())return;
  const phone=$('#cPhone').value.trim();if(phone.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
+ let car=null;if(CKIND==='oferta'){const m=carBad($('#cCar').value,$('#cPlate').value,$('#cCnh').checked);if(m){toast(m);return}car={car:$('#cCar').value.trim().slice(0,40),plate:plateN($('#cPlate').value),cnh:true};store.set('vdq-car',car.car);store.set('vdq-plate',car.plate)}
  store.set('vdq-phone',phone);
  if(!CONF){showConf(phone);return}
  const b=e.submitter||$('#cForm .go');b.disabled=true;
  try{
   if(EDIT){const days=$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[];const u={when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),days};
    if($('#cNewR').checked){u.o={lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)};u.d={lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)};u.path=pathStr()}
-   await window.FB.updateRide(EDIT,u,phone);EDIT=null;resetConf();$('#cForm').hidden=true;toast('Carona atualizada!');showMine();return}
-  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},path:pathStr(),when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
+   await window.FB.updateRide(EDIT,u,phone,car);EDIT=null;resetConf();$('#cForm').hidden=true;toast('Carona atualizada!');showMine();return}
+  await window.FB.postRide({kind:CKIND,o:{lat:approx(R.o.lat),lng:approx(R.o.lng),bairro:bairroOf(R.o.endereco||R.oTxt)},d:{lat:approx(R.d.lat),lng:approx(R.d.lng),bairro:bairroOf(R.d.endereco||R.dTxt)},path:pathStr(),when:new Date($('#cWhen').value).getTime(),seats:CKIND==='oferta'?Math.max(1,Math.min(6,+$('#cSeats').value||1)):1,note:$('#cNote').value.trim().slice(0,280),phone,car,days:$('#cRep').checked?[...document.querySelectorAll('#cDays input:checked')].map(c=>+c.value):[]});
   resetConf();$('#cForm').hidden=true;toast($('#cRep').checked&&document.querySelector('#cDays input:checked')?'Carona de rotina publicada! Aparece em todos os dias marcados.':'Publicado! Já aparece para quem está na cidade.');showMine();
  }catch(err){toast('Não consegui publicar: '+(err.code||err.message))}finally{b.disabled=false}
 });
+// Carro de quem dirige: modelo/cor e placa (antiga ou Mercosul)
+const plateN=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const carBad=(c,p,cnh)=>String(c||'').trim().length<3?'Informe o modelo e a cor do carro.':!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(plateN(p))?'Essa placa não parece válida. Ex.: ABC1D23 ou ABC1234.':!cnh?'Para dirigir na carona, confirme que tem CNH válida e o documento do carro em dia.':'';
+const carH=c=>c&&c.plate?'<span class="rot">'+svg('car')+' '+esc(c.car||'')+' · placa <b>'+esc(c.plate)+'</b></span>':'';
+// Para a lista pública: só o bairro. Se vier rua ou número, não mostra
+const pubB=window.pubB=b=>{b=String(b||'').trim();return !b||/[0-9]/.test(b)||/^(rua|r\.|av|avenida|travessa|alameda|rodovia|praça|estrada|minha)\b/i.test(b)?'Região próxima':b.slice(0,50)};
+// Compartilhar: o link leva só o código da carona; o texto leva só bairros e horário
+const SHR={};let CSHR=(location.search.match(/[?&]carona=([A-Za-z0-9]{10,40})(?:&|$)/)||[])[1]||'';
+if(CSHR){try{sessionStorage.setItem('vdq-skip','1')}catch(_){}}
+function shrB(x){SHR[x.id]={ob:x.ob||pubB(x.o&&x.o.bairro),db:x.db||pubB(x.d&&x.d.bairro),t:(x.rot?daysTxt(x.days)+', próxima ':'')+fmtWhen(x.when),k:x.kind};return '<div class="row"><button type="button" class="sw" data-act="shr">↗ Compartilhar</button></div>'}
+async function openShr(id){
+ const i=SHR[id];if(!i)return;const url=location.origin+location.pathname+'?carona='+id,txt=(i.k==='oferta'?'Oferta de carona':'Pedido de carona')+' no Vai de quê?: '+i.ob+' → '+i.db+', '+i.t+'.';
+ const S0=$('#shr'),F=window.FB;$('#shrT').textContent=i.ob+' → '+i.db+', '+i.t;$('#shrP').innerHTML='';S0.classList.add('on');
+ $('#shrA').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Vai de quê?',text:txt,url});S0.classList.remove('on')}catch(_){}}else window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank','noopener')};
+ $('#shrC').onclick=async()=>{try{await navigator.clipboard.writeText(txt+' '+url);toast('Link copiado.')}catch(_){prompt('Copie o link:',url)}};
+ if(!member())return;
+ try{const me=F.user().uid,bl=blocked(),P={};for(const c of await F.myChats()){const o=c.users.find(u=>u!==me);if(c.pal&&!c.blocked&&!bl.includes(o)&&(!P[o]||c.lastTs>P[o].lastTs))P[o]=c}
+  const L=Object.entries(P);if(L.length)$('#shrP').innerHTML='<p style="margin:10px 0 6px"><b>Enviar para um caroneiro:</b></p>'+L.slice(0,12).map(([o,c])=>'<button type="button" class="sw" style="width:100%;margin-bottom:6px" data-cid="'+esc(c.id)+'">'+esc((c.names||{})[o]||'Usuário')+'</button>').join('');
+  $('#shrP').onclick=async e=>{const b=e.target.closest('[data-cid]');if(!b||b.disabled)return;b.disabled=true;try{await F.sendMsg(b.dataset.cid,(txt+' '+url).slice(0,500));b.textContent='✓ Enviado para '+b.textContent}catch(err){b.disabled=false;toast('Não enviou: '+(err.code||err.message))}}}catch(_){}
+}
+// Nas conversas, o link de uma carona deste site vira botão
+const msgH=t=>esc(t).replace(/https:\/\/[a-z0-9.\-]+\/[A-Za-z0-9\/_.\-]*\?carona=([A-Za-z0-9]{10,40})/g,(m,id)=>m.startsWith(location.origin+location.pathname+'?')?'<button type="button" class="sw" style="display:block;margin-top:6px" data-see="'+id+'">Ver carona</button>':m);
+$('#shrX').onclick=()=>$('#shr').classList.remove('on');
+$('#chM').addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(b){CSHR=b.dataset.see;closeChat();showTab('car');scrollTo(0,0);carHome()}});
+function pubCard(x){return '<div class="rc '+(x.kind==='oferta'?'k-of':'k-pe')+'" data-id="'+esc(x.id)+'"><span class="kb '+(x.kind==='oferta'?'of">'+svg('car')+' OFERECE CARONA':'pe">'+svg('hand')+' PEDE CARONA')+'</span><div><b>'+esc(x.ob)+' → '+esc(x.db)+'</b></div><small>'+(x.rot?'Rotina: '+esc(daysTxt(x.days))+' · próxima: ':'')+fmtWhen(x.when)+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small>'+shrB(x)+'</div>'}
 function rideCard(x,extra){
  const k=x.kind==='oferta'?'Oferece carona':'Pede carona';
  return '<div class="rc '+(x.kind==='oferta'?'k-of':'k-pe')+'" data-id="'+esc(x.id)+'" data-uid="'+esc(x.uid)+'"><span class="kb '+(x.kind==='oferta'?'of">'+svg('car')+' OFERECE CARONA':'pe">'+svg('hand')+' PEDE CARONA')+'</span><div class="who">'+(x.photo&&/^https:/.test(x.photo)?'<img src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(x.name||'Usuário')+'</b><br><small>'+k+(x.kind==='oferta'?' · '+(x.seats||1)+' vaga(s)':'')+'</small></div></div>'
   +(x.rot?'<span class="rot">'+svg('repeat')+' Rotina: '+esc(daysTxt(x.days))+' às '+new Date(x.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+'<div>'+esc(x.o&&x.o.bairro||'?')+' → '+esc(x.d&&x.d.bairro||'?')+'</div><small>'+(x.rot?'Próxima: ':'')+fmtWhen(x.when)+(x.via?(x.kind==='oferta'?' · passa a '+fmtKm(x.dO)+' de você e a '+fmtKm(x.dD)+' do seu destino':' · sai a '+fmtKm(x.dO)+' do seu caminho e desce a '+fmtKm(x.dD)+' dele'):x.dO!=null?' · a '+fmtKm(x.dO)+' de você'+(x.dD!=null?', chega a '+fmtKm(x.dD)+' do seu destino':''):'')+'</small>'
-  +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+'</div>';
+  +(x.note?'<small>“'+esc(x.note)+'”</small>':'')+(extra||'')+(x.status==='aberta'?shrB(x):'')+'</div>';
 }
 async function searchRides(){
  if(!needRoute()||!needGoogle())return;const F=window.FB;if(!F||!F.user()){toast('Carregando, tente de novo em instantes.');return}
@@ -939,12 +973,13 @@ $('#cProc').onclick=()=>carHome();
 async function mineCard(x){
  MINE[x.id]=x;
  const F=window.FB;let ints=[];try{ints=(await F.interests(x.id)).filter(i=>i.uid!==x.uid)}catch(e){}
+ let car=null;if(x.kind==='oferta')try{car=await F.contactAll(x.id)}catch(e){}
  x._pend=ints.filter(i=>!(x.acc||[]).includes(i.uid)).length;
- const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
- return rideCard(x,'<span class="own">'+svg('user')+' Sua carona</span>'+(x._pend?'<span class="tag p">'+svg('bell')+' '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+il+'<div class="row"><button type="button" class="go" style="flex:none" data-act="edit">Editar</button>'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
+ const il=ints.map(i=>{const ok=(x.acc||[]).includes(i.uid);return '<div class="rc" style="margin:0"><b>'+esc(i.name||'Usuário')+'</b>'+(i.msg?'<small>“'+esc(i.msg)+'”</small>':'')+carH(i)+(ok?'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><a class="btn sw wa" target="_blank" rel="noopener" href="'+esc(waLink(i.phone,'Oi! Sobre a carona do Vai de quê'))+'">WhatsApp</a></div>':'<div class="row"><button type="button" class="go" style="flex:none" data-act="acc" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">Aceitar</button><button type="button" class="sw" data-act="chat" data-u="'+esc(i.uid)+'" data-n="'+esc(i.name||'Usuário')+'">💬 Conversar</button><button type="button" class="sw" data-act="rep" data-u="'+esc(i.uid)+'">Denunciar</button></div>')+'</div>'}).join('');
+ return rideCard(x,'<span class="own">'+svg('user')+' Sua carona</span>'+(x._pend?'<span class="tag p">'+svg('bell')+' '+x._pend+' pedido(s) esperando você</span>':'')+'<small><b>'+(x.status==='aberta'?'Aberta':'Encerrada')+'</b> · '+ints.length+' interessado(s)</small>'+(x.kind!=='oferta'?'':car&&car.plate?carH(car):'<small><b>Falta o carro e a placa.</b> Toque em Editar para informar.</small>')+il+'<div class="row"><button type="button" class="go" style="flex:none" data-act="edit">Editar</button>'+(x.status==='aberta'?'<button type="button" class="sw" data-act="close">Encerrar</button>':'')+'<button type="button" class="sw" data-act="del">Apagar</button></div>');
 }
 // Tela de carona sempre atualizada: combinados, minhas caronas e o que tem na cidade
-let CARB=0,CARLAST=-1;
+const mb0=()=>member();let CARB=0,CARLAST=-1;
 async function carHome(quiet){
  const F=window.FB;if(!F||!F.user())return;
  const me=F.user().uid,bl=blocked(),now=Date.now(),parts=[];let alert=0;
@@ -962,20 +997,28 @@ async function carHome(quiet){
  const day=+$('#cDay').value||0;
  let acc=[];try{acc=(await F.myAccepted()).map(x=>normRide(x)).filter(x=>x.uid!==me&&x.when>now-10*60e3)}catch(e){}
  alert+=acc.length;
- if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">'+svg('check')+'Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
- if(F.isGoogle()){let L=[];try{L=(await F.myRides()).filter(x=>{const old=!(x.days&&x.days.length)&&x.when<now-90*864e5;if(old)F.remove(x.id).catch(()=>{});return !old}).map(x=>normRide(x)).filter(x=>x.when>now-10*60e3).sort((a,b)=>a.when-b.when)}catch(e){}
+ await Promise.all(acc.filter(x=>x.kind==='oferta').map(async x=>{try{x._car=await F.contactAll(x.id)}catch(e){}}));
+ if(acc.length)parts.push('<div class="sec acc"><h2 class="ch">'+svg('check')+'Combinado com você</h2><p class="maph">Caronas de outras pessoas que aceitaram você.</p>'+acc.map(x=>rideCard(x,carH(x._car)+'<div class="row"><button type="button" class="go" style="flex:none" data-act="chat">💬 Conversar</button><button type="button" class="sw wa" data-act="contact">Ver WhatsApp</button></div>')).join('')+'</div>');
+ if(F.isGoogle()){let L=[];try{const MY=await F.myRides();if(mb0()&&!carHome.syn){carHome.syn=1;MY.forEach(x=>{const n=normRide(Object.assign({},x));F.syncPublic(x,rideLive(n)).catch(()=>{})})}L=MY.filter(x=>{const old=!(x.days&&x.days.length)&&x.when<now-90*864e5;if(old)F.remove(x.id).catch(()=>{});return !old}).map(x=>normRide(x)).filter(x=>x.when>now-10*60e3).sort((a,b)=>a.when-b.when)}catch(e){}
   if(L.length){const h=await Promise.all(L.map(mineCard));L.forEach(x=>alert+=x._pend||0);parts.push('<div class="sec mine"><h2 class="ch">'+svg('list')+'Minhas caronas</h2><p class="maph">Publicadas por você. Só você vê os pedidos e os botões daqui.</p>'+h.join('')+'</div>')}}
  const c=(R&&R.o&&R.o.lat)?R.o:HERE||(MAP?(x=>({lat:x.lat,lng:x.lng}))(MAP.getCenter()):UBA);
  const mb=member();let C=[];if(mb)try{C=(await F.listRides(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.status==='aberta'&&x.when>now-10*60e3&&x.uid!==me&&!bl.includes(x.uid)&&x.o&&x.d&&!(x.acc||[]).includes(me))}catch(e){}
+ let PB=[];if(!mb)try{PB=(await F.listPublic(c.lat,c.lng)).map(x=>normRide(x,day)).filter(x=>onDay(x,day)&&x.when>now-10*60e3).sort((a,b)=>a.when-b.when).slice(0,40)}catch(e){}
  const rad=+$('#cRad').value;
  C.forEach(x=>{const m=fitRide(x,R);if(m&&m.dO<=rad&&m.dD<=rad){x.dO=m.dO;x.dD=m.dD;x.via=1;x.fit=true}else{x.dO=hav(c,x.o);x.dD=R&&R.d&&R.d.lat?hav(R.d,x.d):null;x.fit=false}});
  C.sort((a,b)=>(b.fit-a.fit)||a.dO-b.dO);
- parts.push('<div class="sec city"><h2 class="ch">'+svg('pin')+(day?'Caronas para '+$('#cDay').selectedOptions[0].textContent.toLowerCase():'Na sua cidade agora')+(C.length?' ('+C.length+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+'<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>')).join(''):!mb?'<p class="empty">Para proteger as pessoas, as caronas só aparecem para quem tem cadastro completo.</p><button type="button" class="btn gbtn" data-join="1">'+(F.isGoogle()?'Completar meu cadastro':'Entrar para ver as caronas')+'</button>':'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
+ if(CSHR){let h='',mine=false;const near=[...C,...PB].find(x=>x.id===CSHR);
+  try{if(mb){const x=normRide(await F.getRide(CSHR)||{});if(x.uid===me||(x.acc||[]).includes(me))mine=true;else if(x.uid&&rideLive(x)&&!bl.includes(x.uid))h=rideCard(x,cityRow)}else{const x=await F.getPublic(CSHR);if(x){const n=normRide(x);if(n.rot||n.when>now-10*60e3)h=pubCard(n)}}}catch(e){}
+  if(!mine)parts.unshift('<div class="sec acc" id="shd"><h2 class="ch">'+svg('car')+'Carona compartilhada com você</h2>'+(h||'<p class="empty">Esta carona não está mais disponível.</p>')+(h&&!mb?'<p class="maph">Para combinar esta carona, é preciso ter 18 anos ou mais e cadastro completo.</p><button type="button" class="btn gbtn" data-join="1">'+(F.isGoogle()?'Completar meu cadastro':'Entrar ou criar conta')+'</button>':'')+'</div>');
+  if(near){C=C.filter(x=>x.id!==CSHR);PB=PB.filter(x=>x.id!==CSHR)}}
+ parts.push('<div class="sec city"><h2 class="ch">'+svg('pin')+(day?'Caronas para '+$('#cDay').selectedOptions[0].textContent.toLowerCase():'Na sua cidade agora')+(C.length+PB.length?' ('+(C.length+PB.length)+')':'')+'</h2>'+(C.length?C.map(x=>rideCard(x,(x.fit?'<span class="tag c">Combina com seu trajeto</span>':'')+cityRow)).join(''):!mb?(PB.length?PB.map(pubCard).join(''):'<p class="empty">Nenhuma carona por aqui agora.</p>')+'<p class="maph"><b>Tem menos de 18 anos?</b> Você pode ver as caronas e compartilhar com o seu responsável. Oferecer, pedir e combinar é só para maiores de 18 com cadastro completo, que também veem o nome e a foto.</p><button type="button" class="btn gbtn" data-join="1">'+(F.isGoogle()?'Completar meu cadastro':'Tenho 18 anos ou mais: entrar')+'</button>':'<p class="empty">Ninguém oferecendo ou pedindo carona por aqui agora. Ofereça ou peça e você aparece para todo mundo da cidade.</p>')+'</div>');
  if(!document.querySelector('#cList .cf'))$('#cList').innerHTML=parts.join('');
  const tb=document.querySelector('.tabs [data-tab=car]');tb.querySelector('.bd')?.remove();if(alert)tb.insertAdjacentHTML('beforeend','<b class="bd">'+alert+'</b>');
  if(CARLAST>=0&&alert>CARLAST)toast('🔔 Novidade na carona! Veja a aba Carona.');CARLAST=alert;
 }
+const cityRow='<div class="row"><button type="button" class="go" data-act="int" style="flex:none">Tenho interesse</button><button type="button" class="sw" data-act="chat">💬 Conversar</button><button type="button" class="sw" data-act="rep">Denunciar</button><button type="button" class="sw" data-act="blk">Bloquear</button></div>';
 const showMine=()=>carHome();
+if(CSHR)setTimeout(()=>{showTab('car');carHome()},0);
 window.addEventListener('fb-auth',()=>carHome(true));
 setInterval(()=>{if(!document.hidden)carHome(true)},60000);
 $('#cList').addEventListener('click',async e=>{
@@ -983,6 +1026,7 @@ $('#cList').addEventListener('click',async e=>{
  const cv=e.target.closest('.cv');if(cv){openChat(cv.dataset.cid,cv.dataset.n);return}
  const b=e.target.closest('[data-act]');if(!b)return;const card=b.closest('.rc[data-id]')||b.closest('.rc').parentElement.closest('.rc[data-id]');
  const id=card&&card.dataset.id,owner=card&&card.dataset.uid,act=b.dataset.act,F=window.FB;
+ if(act==='shr'){openShr(id);return}
  // Ninguém conversa, demonstra interesse ou aceita na própria carona
  const meU=F&&F.user()&&F.user().uid;
  if(meU&&(((act==='int'||act==='contact'||act==='blk'||act==='rep')&&owner===meU&&!b.dataset.u)||(act==='chat'&&(b.dataset.u?b.dataset.u===meU:owner===meU))||(act==='acc'&&b.dataset.u===meU))){toast('Esta carona é sua. Você não pode conversar, se interessar ou aceitar a si mesmo.');return}
@@ -991,11 +1035,12 @@ $('#cList').addEventListener('click',async e=>{
    if(!needGoogle())return;
    if(card.querySelector('.cf'))return;
    const f=document.createElement('form');f.className='cf';
-   f.innerHTML='<label>Seu WhatsApp (só o dono da carona vê) <input type="tel" required placeholder="(34) 99999-9999" value="'+esc(store.get('vdq-phone')||'')+'"></label><label>Mensagem <input maxlength="280" placeholder="Ex.: estou no ponto da esquina"></label><div class="row"><button class="go" style="flex:none">Enviar interesse</button></div>';
+   const drv=card.classList.contains('k-pe');
+   f.innerHTML=(drv?'<label>Modelo e cor do seu carro <input class="iC" required maxlength="40" placeholder="Ex.: Onix prata" value="'+esc(store.get('vdq-car')||'')+'"></label><label>Placa (só quem pediu a carona vê) <input class="iP" required maxlength="8" placeholder="ABC1D23" value="'+esc(store.get('vdq-plate')||'')+'"></label><label class="chk"><input type="checkbox" class="iN"> <span>Tenho CNH válida e o documento do carro está em dia.</span></label>':'')+'<label>Seu WhatsApp (só o dono da carona vê) <input class="iT" type="tel" required placeholder="(34) 99999-9999" value="'+esc(store.get('vdq-phone')||'')+'"></label><label>Mensagem <input class="iM" maxlength="280" placeholder="Ex.: estou no ponto da esquina"></label><div class="row"><button class="go" style="flex:none">Enviar interesse</button></div>';
    card.appendChild(f);
-   f.addEventListener('submit',async ev=>{ev.preventDefault();const [ph,ms]=f.querySelectorAll('input');if(ph.value.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
+   f.addEventListener('submit',async ev=>{ev.preventDefault();const ph=f.querySelector('.iT'),ms=f.querySelector('.iM');let car=null;if(drv){const c=f.querySelector('.iC').value,p=f.querySelector('.iP').value,m=carBad(c,p,f.querySelector('.iN').checked);if(m){toast(m);return}car={car:c.trim().slice(0,40),plate:plateN(p),cnh:true};store.set('vdq-car',car.car);store.set('vdq-plate',car.plate)}if(ph.value.replace(/\D/g,'').length<10){toast('Informe o WhatsApp com DDD.');return}
     store.set('vdq-phone',ph.value.trim());
-    try{await F.interest(id,ms.value.trim().slice(0,280),ph.value.trim());f.outerHTML='<p class="maph">Interesse enviado. Quando a pessoa aceitar, o botão do WhatsApp dela aparece aqui (toque em Procurar de novo).</p>'}catch(err){toast('Erro: '+(err.code||err.message))}});
+    try{await F.interest(id,ms.value.trim().slice(0,280),ph.value.trim(),car);f.outerHTML='<p class="maph">Interesse enviado. Quando a pessoa aceitar, o botão do WhatsApp dela aparece aqui (toque em Procurar de novo).</p>'}catch(err){toast('Erro: '+(err.code||err.message))}});
   }
   if(act==='chat'){if(!needGoogle())return;const me=F.user().uid,other=b.dataset.u||me,oName=b.dataset.n||(card.querySelector('.who b')||{}).textContent||'Usuário';
    const cid=await F.startChat(id,owner,other,b.dataset.u?{[owner]:F.user().displayName||'Usuário',[other]:oName}:{[owner]:oName,[me]:F.user().displayName||'Usuário'});openChat(cid,oName);return}
@@ -1023,7 +1068,7 @@ function openChat(cid,name){
   if(!CHAT||CHAT.cid!==cid)return;CHAT.info=info;CHAT.ms=ms;
   if(info&&!info.pal&&CHAT.chk!==1){CHAT.chk=1;F.getRide(info.ride).then(r=>{if(!CHAT||CHAT.cid!==cid)return;if(r&&(r.acc||[]).includes(info.users[1])){F.markPal(cid).catch(()=>{});return}if(!rideLive(r)){CHAT.ended=true;$('#chF').hidden=true;$('#chM').insertAdjacentHTML('beforeend','<p class="maph">Esta conversa terminou junto com a carona. Só caroneiros aceitos continuam conversando.</p>')}}).catch(()=>{})}
   const bk=info&&info.blocked,end=!bk&&CHAT.ended;$('#chF').hidden=!!bk||end;$('#chB').textContent=bk===me?'Desbloquear':'Bloquear';$('#chB').hidden=!!(bk&&bk!==me);
-  $('#chM').innerHTML=(ms.length?ms.map(m=>'<div class="m'+(m.from===me?' me':'')+'">'+esc(m.text)+'<small>'+(m.ts?new Date(m.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'enviando…')+'</small></div>').join(''):'<p class="maph">Nenhuma mensagem ainda. Diga oi e combine os detalhes!</p>')+(bk?'<p class="maph">'+(bk===me?'Você bloqueou esta conversa.':'A outra pessoa encerrou esta conversa.')+'</p>':'')+(end?'<p class="maph">Esta conversa terminou junto com a carona. Só caroneiros aceitos continuam conversando.</p>':'');
+  $('#chM').innerHTML=(ms.length?ms.map(m=>'<div class="m'+(m.from===me?' me':'')+'">'+msgH(m.text)+'<small>'+(m.ts?new Date(m.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'enviando…')+'</small></div>').join(''):'<p class="maph">Nenhuma mensagem ainda. Diga oi e combine os detalhes!</p>')+(bk?'<p class="maph">'+(bk===me?'Você bloqueou esta conversa.':'A outra pessoa encerrou esta conversa.')+'</p>':'')+(end?'<p class="maph">Esta conversa terminou junto com a carona. Só caroneiros aceitos continuam conversando.</p>':'');
   const M=$('#chM');M.scrollTop=M.scrollHeight;if(info&&info.lastFrom&&info.lastFrom!==me&&info.lastTs>((info.seen||{})[me]||0))F.chatSeen(cid).catch(()=>{});
  });
  setTimeout(()=>$('#chI').focus(),200);
@@ -1052,7 +1097,7 @@ addEventListener('scroll',()=>document.body.classList.toggle('scr',innerWidth<90
 // Cadastro local vale só para a conta que o criou (uid); trocar de conta pede o cadastro de novo
 const prof=()=>{const p=store.get('vdq-prof')||{},u=window.FB&&window.FB.user();return u&&p.uid===u.uid?p:{}};
 const myUid=()=>window.FB&&window.FB.user()?window.FB.user().uid:'';
-function forgetLocal(){store.set('vdq-prof',null);store.set('vdq-phone',null);try{sessionStorage.removeItem('vdq-skip2')}catch(_){}for(const id of ['wName','wCpf','wPhone','wBirth'])$('#'+id).value='';$('#wOk').checked=false}
+function forgetLocal(){store.set('vdq-prof',null);store.set('vdq-phone',null);store.set('vdq-car',null);store.set('vdq-plate',null);try{sessionStorage.removeItem('vdq-skip2')}catch(_){}for(const id of ['wName','wCpf','wPhone','wBirth'])$('#'+id).value='';$('#wOk').checked=false}
 function acctUI(){
  const F=window.FB,u=F&&F.user(),g=F&&F.isGoogle(),p=prof();
  const photo=g&&u.photoURL&&/^https:/.test(u.photoURL)?u.photoURL:'';
@@ -1167,7 +1212,7 @@ $('#w2').addEventListener('submit',async e=>{
  if(!cpfOk(cpf))return bad('Esse CPF não é válido. Confira os números.',$('#wCpf'));
  if(!phoneOk(ph))return bad('Esse celular não parece válido. Use DDD + número, ex.: (34) 99999-9999.',$('#wPhone'));
  const bt=$('#wBirth').value;if(birthNum(bt)<19000101)return bad('Informe sua data de nascimento.',$('#wBirth'));
- if(!adult(bt))return bad('A carona é só para maiores de 18 anos. Você pode continuar comparando os preços: toque em "Agora não". Nada foi salvo.',$('#wBirth'));
+ if(!adult(bt))return bad('A carona é só para maiores de 18 anos. Você pode continuar vendo as caronas e comparando os preços: toque em "Agora não". Nada foi salvo.',$('#wBirth'));
  $('#wErr').hidden=true;const b=e.submitter||$('#w2 .go');b.disabled=true;
  try{await window.FB.saveProfile({name:nm,cpf,phone:ph,birth:birthNum(bt)});await window.FB.setName(pubName(nm))}
  catch(err){b.disabled=false;return bad(err.message==='cpf-usado'?'Esse CPF já está cadastrado em outra conta. Se for seu, fale com o suporte.':'Não consegui salvar ('+(err.code||err.message)+'). Tente de novo.',$('#wCpf'))}
@@ -1224,17 +1269,22 @@ try{
   async saveRate(r){await S.addDoc(S.collection(db,'rates'),{uid:user.uid,nm:String(r.nm).slice(0,39),app:r.app,stars:+r.stars,ts:Date.now(),cell:cellOf(r.lat||-19.75,r.lng||-47.94)})},
   async loadRates(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rates'),S.where('cell','==',cellOf(lat,lng)),S.limit(500)));return s.docs.map(d=>d.data())},
   async loadObs(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'obs'),S.where('cell','==',cellOf(lat,lng)),S.limit(400)));return s.docs.map(d=>d.data())},
-  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng),days:r.days||[],path:r.path||''});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),{phone:r.phone});return ref.id},
+  async listPublic(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'vitrine'),S.where('cell','==',cellOf(lat,lng)),S.limit(300)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
+  async getPublic(id){const s=await S.getDoc(S.doc(db,'vitrine',id));if(!s.exists())return null;const x=s.data();return Object.assign({},x,{id,when:x.when.toMillis()})},
+  // Resumo público da carona: só bairros, horário, dias e vagas (sem nome, foto, contato, observação nem pontos no mapa)
+  async syncPublic(x,live){const v=S.doc(db,'vitrine',x.id);if(!live)return S.deleteDoc(v);await S.setDoc(v,{kind:x.kind,ob:pubB(x.o&&x.o.bairro),db:pubB(x.d&&x.d.bairro),when:S.Timestamp.fromMillis(x.when0||x.when),days:x.days||[],seats:x.seats||1,cell:x.cell})},
+  async postRide(r){const ref=await S.addDoc(S.collection(db,'rides'),{uid:user.uid,kind:r.kind,name:user.displayName||'Usuário',photo:user.photoURL||'',o:r.o,d:r.d,when:S.Timestamp.fromMillis(r.when),seats:r.seats,note:r.note,created:S.serverTimestamp(),status:'aberta',acc:[],cell:cellOf(r.o.lat,r.o.lng),days:r.days||[],path:r.path||''});await S.setDoc(S.doc(db,'rides',ref.id,'private','contact'),Object.assign({phone:r.phone},r.car||{}));await this.syncPublic(Object.assign({},r,{id:ref.id,cell:cellOf(r.o.lat,r.o.lng)}),true).catch(()=>{});return ref.id},
   async listRides(lat,lng){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('cell','==',cellOf(lat,lng)),S.limit(300)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
   async myAccepted(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('acc','array-contains',user.uid),S.limit(30)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
   async myRides(){const s=await S.getDocs(S.query(S.collection(db,'rides'),S.where('uid','==',user.uid),S.limit(50)));return s.docs.map(d=>{const x=d.data();return Object.assign({},x,{id:d.id,when:x.when&&x.when.toMillis?x.when.toMillis():0})})},
-  async interest(id,msg,phone){await S.setDoc(S.doc(db,'rides',id,'interests',user.uid),{uid:user.uid,name:user.displayName||'Usuário',photo:user.photoURL||'',msg,phone,created:S.serverTimestamp()});await S.setDoc(S.doc(db,'users',user.uid,'ints',id),{ts:S.serverTimestamp()})},
+  async interest(id,msg,phone,car){await S.setDoc(S.doc(db,'rides',id,'interests',user.uid),Object.assign({uid:user.uid,name:user.displayName||'Usuário',photo:user.photoURL||'',msg,phone,created:S.serverTimestamp()},car||{}));await S.setDoc(S.doc(db,'users',user.uid,'ints',id),{ts:S.serverTimestamp()})},
   async interests(id){const s=await S.getDocs(S.collection(db,'rides',id,'interests'));return s.docs.map(d=>d.data())},
   async accept(id,uid){await S.updateDoc(ride(id),{acc:S.arrayUnion(uid)})},
   async contact(id){const s=await S.getDoc(S.doc(db,'rides',id,'private','contact'));return s.exists()?s.data().phone:null},
-  async close(id){await S.updateDoc(ride(id),{status:'fechada'})},
-  async updateRide(id,u,phone){const d=Object.assign({},u,{when:S.Timestamp.fromMillis(u.when)});if(u.o)d.cell=cellOf(u.o.lat,u.o.lng);await S.updateDoc(ride(id),d);if(phone)await S.setDoc(S.doc(db,'rides',id,'private','contact'),{phone})},
-  async remove(id){const q=await S.getDocs(S.collection(db,'rides',id,'interests'));for(const d of q.docs)await S.deleteDoc(d.ref);await S.deleteDoc(S.doc(db,'rides',id,'private','contact'));await S.deleteDoc(ride(id))},
+  async contactAll(id){const s=await S.getDoc(S.doc(db,'rides',id,'private','contact'));return s.exists()?s.data():null},
+  async close(id){await S.deleteDoc(S.doc(db,'vitrine',id));await S.updateDoc(ride(id),{status:'fechada'})},
+  async updateRide(id,u,phone,car){const d=Object.assign({},u,{when:S.Timestamp.fromMillis(u.when)});if(u.o)d.cell=cellOf(u.o.lat,u.o.lng);await S.updateDoc(ride(id),d);if(phone)await S.setDoc(S.doc(db,'rides',id,'private','contact'),Object.assign({phone},car||{}));const n=await this.getRide(id);await this.syncPublic(n,n.status==='aberta').catch(()=>{})},
+  async remove(id){await S.deleteDoc(S.doc(db,'vitrine',id));const q=await S.getDocs(S.collection(db,'rides',id,'interests'));for(const d of q.docs)await S.deleteDoc(d.ref);await S.deleteDoc(S.doc(db,'rides',id,'private','contact'));await S.deleteDoc(ride(id))},
   async loadProfile(){const s=await S.getDoc(S.doc(db,'users',user.uid,'private','profile'));return s.exists()?s.data():null},
   async saveProfile(p){const h=await cpfHash(p.cpf);
    const old=await this.loadProfile();const cref=S.doc(db,'cpfs',h);let mine=false;try{const c=await S.getDoc(cref);if(c.exists()){if(c.data().uid!==user.uid)throw new Error('cpf-usado');mine=true}}catch(e){if(e.message==='cpf-usado'||e.code==='permission-denied')throw new Error('cpf-usado');throw e}
